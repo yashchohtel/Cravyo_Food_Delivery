@@ -175,5 +175,3 @@ const restaurantSlice = createSlice({
 export const { clearRestaurantMessages } = restaurantSlice.actions;
 
 export default restaurantSlice.reducer;
-
-

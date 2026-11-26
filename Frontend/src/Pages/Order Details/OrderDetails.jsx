@@ -37,6 +37,15 @@ const OrderDetails = () => {
 
     const isCancelled = order.status === "cancelled";
     const isDelivered = order.status === "delivered";
+    // Keep the customer-facing delivery stage in sync with pickup confirmation.
+    const isOutForDelivery = !isCancelled &&
+        !isDelivered &&
+        Boolean(order.deliveryAssignment?.orderPicked);
+    const displayStatus = isOutForDelivery
+        ? "out_for_delivery"
+        : order.status === "out_for_delivery"
+            ? "preparing"
+            : order.status;
 
     const statuses = [
         {
@@ -67,7 +76,7 @@ const OrderDetails = () => {
     ];
 
     const selectedIndex = statuses.findIndex(
-        (status) => status.value === order.status
+        (status) => status.value === displayStatus
     );
 
     const isStepCompleted = (index) => {
@@ -127,7 +136,7 @@ const OrderDetails = () => {
             }
         };
 
-        return content[order.status];
+        return content[displayStatus];
     };
 
     const statusContent = getStatusContent();
@@ -248,7 +257,7 @@ const OrderDetails = () => {
 
                         const current =
                             !isDelivered &&
-                            status.value === order.status;
+                            status.value === displayStatus;
 
                         return (
                             <div
@@ -289,7 +298,7 @@ const OrderDetails = () => {
             {/* Preparing Information */}
             {!isDelivered &&
                 !isCancelled &&
-                order.status !== "out_for_delivery" && (
+                displayStatus !== "out_for_delivery" && (
 
                     <section className="order-details-info-banner">
 
@@ -300,13 +309,13 @@ const OrderDetails = () => {
                         <div>
 
                             <strong>
-                                {order.status === "preparing"
+                                {displayStatus === "preparing"
                                     ? "The restaurant is preparing your food"
                                     : "Your order is being processed"}
                             </strong>
 
                             <p>
-                                {order.status === "preparing"
+                                {displayStatus === "preparing"
                                     ? "Your delicious food is being prepared with care."
                                     : "We'll update you when your order moves to the next step."}
                             </p>

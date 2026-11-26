@@ -167,6 +167,13 @@ export const getMyOrders = async (req, res, next) => {
                 select: "fullName email mobileNumber"
             }
         })
+        .populate({
+            path: "deliveryAssignment",
+            populate: {
+                path: "assignedTo",
+                select: "fullName mobileNumber profileImage location"
+            }
+        })
         .sort({ createdAt: -1 });
 
     // Return the orders

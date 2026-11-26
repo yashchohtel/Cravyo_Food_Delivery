@@ -19,6 +19,8 @@ const MyOrders = () => {
     // get orders and loading state from redux store
     const { orders, ordersLoading } = useSelector((state) => state.order);
 
+    console.log(orders);
+    
     // local state to manage active tab
     const [activeTab, setActiveTab] = useState("all");
 

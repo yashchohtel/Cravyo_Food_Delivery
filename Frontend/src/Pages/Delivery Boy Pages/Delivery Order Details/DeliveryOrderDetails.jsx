@@ -138,6 +138,8 @@ const DeliveryOrderDetails = () => {
 
   return (
     <section className="delivery-order-details">
+
+      {/* header */}
       <header className="delivery-details-topbar">
         <button
           type="button"
@@ -161,6 +163,7 @@ const DeliveryOrderDetails = () => {
         </span>
       </header>
 
+      {/* delivery progress bar */}
       <div className="delivery-progress" aria-label="Delivery progress">
         {progressSteps.map(({ label, detail, Icon }, index) => {
           const isComplete = isDelivered || index < activeStep;
@@ -189,6 +192,7 @@ const DeliveryOrderDetails = () => {
         })}
       </div>
 
+      {/* delivired / canclled sttus */}
       {isDelivered ? (
         <div className="delivery-state-banner is-success">
           <LuCircleCheck />
@@ -216,7 +220,7 @@ const DeliveryOrderDetails = () => {
         </div>
       )}
 
-
+      {/* shop details */}
       <article className="delivery-detail-card delivery-shop-card">
         <div className="delivery-shop-image">
           {shop.image ? (
@@ -261,6 +265,7 @@ const DeliveryOrderDetails = () => {
         </div>
       </section>
 
+      {/* delivery-route-metrics  */}
       <div className="delivery-route-metrics">
         <div className="delivery-metric">
           <LuClock3 />
@@ -279,11 +284,14 @@ const DeliveryOrderDetails = () => {
         </div>
       </div>
 
+      {/* Order Items details  */}
       <section className="delivery-detail-card delivery-items-card">
+
         <header className="delivery-card-heading">
           <h2>Order Items ({items.length})</h2>
           <LuChevronRight aria-hidden="true" />
         </header>
+
         <ul className="delivery-items-list">
           {items.map((item, index) => (
             <li className="delivery-order-item" key={item._id || item.foodId || item.name + index}>
@@ -304,8 +312,10 @@ const DeliveryOrderDetails = () => {
             <li className="delivery-empty-items">No item details available.</li>
           )}
         </ul>
+
       </section>
 
+      {/* Payment details */}
       <section className="delivery-detail-card delivery-payment-card">
         <div className="delivery-payment-main">
           <span className="delivery-payment-icon"><LuWallet /></span>
@@ -324,6 +334,7 @@ const DeliveryOrderDetails = () => {
         </div>
       </section>
 
+      {/* Your Earning */}
       {isAccepted && !isCancelled && (
         <section className="delivery-earning-card">
           <span className="delivery-earning-icon"><LuWallet /></span>
@@ -335,6 +346,7 @@ const DeliveryOrderDetails = () => {
         </section>
       )}
 
+      {/* Customer Details */}
       <section className="delivery-customer-section">
         <h2 className="delivery-section-title">Customer Details</h2>
         <article className="delivery-detail-card delivery-customer-card">
@@ -351,6 +363,7 @@ const DeliveryOrderDetails = () => {
         </article>
       </section>
 
+      {/* Customer Instructions */}
       <section className="delivery-detail-card delivery-instructions-card">
         <span className="delivery-instructions-icon"><LuFileText /></span>
         <div>
@@ -359,6 +372,7 @@ const DeliveryOrderDetails = () => {
         </div>
       </section>
 
+      {/* footer */}
       {!isDelivered && !isCancelled && (
         <footer className="delivery-action-bar">
           {!isAccepted ? (
@@ -406,8 +420,11 @@ const DeliveryOrderDetails = () => {
           )}
         </footer>
       )}
+
     </section>
+
   );
+
 };
 
 export default DeliveryOrderDetails;

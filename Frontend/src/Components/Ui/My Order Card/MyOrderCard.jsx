@@ -10,6 +10,13 @@ import {
 
 const MyOrderCard = ({ order, onClick }) => {
 
+    // Show the delivery stage only after the delivery boy confirms pickup.
+    const isOutForDelivery = order.status !== "delivered" && order.status !== "cancelled" && Boolean(order.deliveryAssignment?.orderPicked);
+
+    const displayStatus = isOutForDelivery
+        ? "out_for_delivery"
+        : order.status === "out_for_delivery" ? "preparing" : order.status;
+
     const statuses = [
         {
             value: "pending",
@@ -39,7 +46,7 @@ const MyOrderCard = ({ order, onClick }) => {
     ];
 
     const selectedIndex = statuses.findIndex(
-        (status) => status.value === order.status
+        (status) => status.value === displayStatus
     );
 
     const isCancelled = order.status === "cancelled";
@@ -89,7 +96,7 @@ const MyOrderCard = ({ order, onClick }) => {
             }
         };
 
-        return statusContent[order.status];
+        return statusContent[displayStatus];
     };
 
     const statusContent = getStatusContent();
@@ -162,7 +169,7 @@ const MyOrderCard = ({ order, onClick }) => {
                 {statuses.map((status, index) => {
 
                     const completed = isCompleted(index);
-                    const current = !isCancelled && status.value === order.status;
+                    const current = !isCancelled && status.value === displayStatus;
 
                     return (
                         <div
@@ -204,7 +211,7 @@ const MyOrderCard = ({ order, onClick }) => {
             <div
                 className={`
                     my-order-status-message
-                    my-order-status-${order.status}
+                    my-order-status-${displayStatus}
                 `}
             >
 

@@ -272,7 +272,7 @@
 }
 
 .restaurant-earnings-heading > div > span {
-  font-size: 1rem;
+  font-size: 1.2rem;
   letter-spacing: 0.09em;
 }
 
@@ -310,7 +310,7 @@
 
 .restaurant-earnings-stat small,
 .restaurant-earnings-featured-stat small {
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   line-height: 1.45;
 }
 
@@ -343,12 +343,12 @@
 }
 
 .restaurant-earnings-bar-value {
-  font-size: 0.9rem;
+  font-size: 1rem;
   padding: 0.3rem 0.45rem;
 }
 
 .restaurant-earnings-bar-column small {
-  font-size: 0.95rem;
+  font-size: 1.05rem;
 }
 
 .restaurant-earnings-order-copy strong {
@@ -399,20 +399,20 @@
 
   .restaurant-earnings-stat small,
   .restaurant-earnings-featured-stat small {
-    font-size: 1rem;
+    font-size: 1.1rem;
   }
 
   .restaurant-earnings-section-heading h2 {
-    font-size: 1.5rem;
+    font-size: 1.7rem;
   }
 
   .restaurant-earnings-section-heading p,
   .restaurant-earnings-section-heading > span {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
   }
 
   .restaurant-earnings-bar-column small {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
   }
 
   .restaurant-earnings-order-copy strong {
@@ -420,11 +420,11 @@
   }
 
   .restaurant-earnings-order-copy span {
-    font-size: 0.98rem;
+    font-size: 1.05rem;
   }
 
   .restaurant-earnings-order time {
-    font-size: 0.95rem;
+    font-size: 1.05rem;
   }
 
   .restaurant-earnings-order-amount {
