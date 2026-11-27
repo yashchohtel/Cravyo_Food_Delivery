@@ -161,7 +161,7 @@ export const getMyOrders = async (req, res, next) => {
     const orders = await Order.find({ user: req.user._id })
         .populate({
             path: "restaurant.restaurantId",
-            select: "name image owner",
+            select: "name image owner address.latitude address.longitude",
             populate: {
                 path: "owner",
                 select: "fullName email mobileNumber"

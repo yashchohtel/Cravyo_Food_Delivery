@@ -76,7 +76,7 @@
 .delivery-progress {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 0.7rem 0.2rem 0.2rem;
+    padding: 1rem 0.2rem;
     border-radius: 1.4rem;
     background: var(--background-color);
     box-shadow: var(--shadow-mild);
@@ -284,122 +284,36 @@
     color: var(--primary-color);
 }
 
-.delivery-route-map {
-    position: relative;
-    height: 19rem;
-    overflow: hidden;
+.delivery-map-placeholder {
+    display: flex;
+    min-height: 25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    padding: 2rem;
     border: 0.1rem solid var(--border-color);
-    border-radius: 1.4rem;
-    background-color: #f2f4f5;
-    background-image:
-        linear-gradient(29deg, transparent 47%, rgba(255, 255, 255, 0.9) 48%, rgba(255, 255, 255, 0.9) 51%, transparent 52%),
-        linear-gradient(142deg, transparent 42%, rgba(255, 255, 255, 0.9) 43%, rgba(255, 255, 255, 0.9) 46%, transparent 47%),
-        linear-gradient(90deg, rgba(213, 220, 222, 0.28) 0.1rem, transparent 0.1rem),
-        linear-gradient(rgba(213, 220, 222, 0.28) 0.1rem, transparent 0.1rem);
-    background-size: 14rem 11rem, 16rem 13rem, 3.6rem 3.6rem, 3.6rem 3.6rem;
-}
-
-.delivery-route-art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-
-.delivery-map-road {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.95);
-    stroke-linecap: round;
-    stroke-width: 0.9rem;
-}
-
-.delivery-map-route {
-    fill: none;
-    stroke: var(--primary-color);
-    stroke-dasharray: 1.4rem 0.8rem;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 0.4rem;
-}
-
-.delivery-route-map.before-accept .delivery-map-route {
-    stroke-dasharray: 1.1rem 0.8rem;
-}
-
-.delivery-map-marker {
-    position: absolute;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.delivery-map-marker svg {
-    display: flex;
-    width: 3.4rem;
-    height: 3.4rem;
-    padding: 0.7rem;
-    border: 0.3rem solid #fff;
-    border-radius: 50%;
-    background: var(--primary-color);
-    color: #fff;
-    box-shadow: var(--shadow-mid);
-    font-size: 1.6rem;
-}
-
-.delivery-map-marker span {
-    padding: 0.5rem 0.8rem;
-    border: 0.1rem solid var(--primary-color);
-    border-radius: 0.7rem;
-    background: #fff;
+    border-radius: 1rem;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82)),
+        repeating-linear-gradient(0deg, transparent 0, transparent 2.4rem, #e9ecef 2.5rem),
+        repeating-linear-gradient(90deg, transparent 0, transparent 2.4rem, #e9ecef 2.5rem);
     color: var(--primary-color);
-    font-size: 1rem;
-    font-weight: 700;
-    white-space: nowrap;
 }
 
-.delivery-map-marker.start {
-    top: 52%;
-    left: 7%;
+.delivery-map-placeholder > svg {
+    flex-shrink: 0;
+    font-size: 3rem;
 }
 
-.delivery-map-marker.end {
-    top: 14%;
-    right: 6%;
-}
-
-.delivery-route-map.before-accept .delivery-map-marker.end {
-    top: 55%;
-    right: 8%;
-}
-
-.delivery-route-map.before-accept .delivery-map-marker.start {
-    top: 48%;
-    left: 8%;
-}
-
-.delivery-map-caption {
-    position: absolute;
-    right: 50%;
-    bottom: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    max-width: 70%;
-    padding: 0.8rem 1rem;
-    transform: translateX(50%);
-    border-radius: 0.9rem;
-    background: rgba(255, 255, 255, 0.94);
+.delivery-map-placeholder h2 {
     color: var(--text-primary);
-    font-size: 1.05rem;
-    font-weight: 600;
-    text-align: center;
+    font-size: 1.5rem;
 }
 
-.delivery-map-caption svg {
-    flex: 0 0 auto;
-    color: #1976d2;
-    font-size: 1.5rem;
+.delivery-map-placeholder p {
+    margin-top: 0.4rem;
+    color: var(--text-secondary);
+    font-size: 1.2rem;
 }
 
 .delivery-route-metrics {
@@ -895,16 +809,6 @@
     .delivery-progress-detail,
     .delivery-progress-step small {
         font-size: 0.8rem;
-    }
-
-    .delivery-route-map {
-        height: 17rem;
-    }
-
-    .delivery-map-marker span {
-        max-width: 11rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     .delivery-payment-breakdown {

@@ -1,11 +1,14 @@
-import { FiArrowLeft, FiCheck, FiCheckCircle, FiClock, FiMapPin, FiPackage, FiTruck, FiXCircle} from "react-icons/fi";
+import { FiArrowLeft, FiCheck, FiCheckCircle, FiClock, FiMapPin, FiPackage, FiPhoneCall, FiTruck, FiUser, FiXCircle } from "react-icons/fi";
 import "./OrderDetails.css";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getMyOrders } from "../../features/order/orderThunk";
+import DeliveryTrackingMap from "../../Components/Ui/Delivery Tracking Map/DeliveryTrackingMap";
 
 const OrderDetails = () => {
+
+    const [failedDeliveryBoyImage, setFailedDeliveryBoyImage] = useState("");
 
     const navigate = useNavigate();
     const { state } = useLocation();
@@ -35,17 +38,19 @@ const OrderDetails = () => {
         return <p>Order not found.</p>;
     }
 
+    console.log(order);
+    
     const isCancelled = order.status === "cancelled";
     const isDelivered = order.status === "delivered";
+
     // Keep the customer-facing delivery stage in sync with pickup confirmation.
-    const isOutForDelivery = !isCancelled &&
-        !isDelivered &&
-        Boolean(order.deliveryAssignment?.orderPicked);
-    const displayStatus = isOutForDelivery
-        ? "out_for_delivery"
-        : order.status === "out_for_delivery"
-            ? "preparing"
-            : order.status;
+    const isOutForDelivery = !isCancelled && !isDelivered && Boolean(order.deliveryAssignment?.orderPicked);
+    const deliveryBoy = order.deliveryAssignment?.assignedTo;
+    const customerLocation = order.deliveryAddress;
+    const restaurantLocation = order.restaurant?.restaurantId?.address;
+    const showDeliveryBoyImage = Boolean(deliveryBoy?.profileImage) && failedDeliveryBoyImage !== deliveryBoy.profileImage;
+
+    const displayStatus = isOutForDelivery ? "out_for_delivery" : order.status === "out_for_delivery" ? "preparing" : order.status;
 
     const statuses = [
         {
@@ -206,46 +211,82 @@ const OrderDetails = () => {
             </section>
 
             {/* Status Banner */}
-            <section
-                className={`order-details-status-banner ${getStatusBannerClass()}`}
-            >
+            {!isOutForDelivery && (
 
-                <div className="order-details-status-icon">
-                    {statusContent?.icon}
-                </div>
+                <section className={`order-details-status-banner ${getStatusBannerClass()}`}>
 
-                <div>
+                    <div className="order-details-status-icon">
+                        {statusContent?.icon}
+                    </div>
 
-                    <h3>
-                        {statusContent?.title}
-                    </h3>
-
-                    <p>
-                        {statusContent?.description}
-                    </p>
-
-                    <span>
-                        {new Date(order.createdAt).toLocaleDateString(
-                            "en-IN",
-                            {
+                    <div>
+                        <h3>{statusContent?.title}</h3>
+                        <p>{statusContent?.description}</p>
+                        <span>
+                            {new Date(order.createdAt).toLocaleDateString("en-IN", {
                                 day: "numeric",
                                 month: "short",
                                 year: "numeric"
-                            }
-                        )}
-                        {" • "}
-                        {new Date(order.createdAt).toLocaleTimeString(
-                            "en-IN",
-                            {
+                            })}
+                            {" • "}
+                            {new Date(order.createdAt).toLocaleTimeString("en-IN", {
                                 hour: "2-digit",
                                 minute: "2-digit"
-                            }
-                        )}
-                    </span>
+                            })}
+                        </span>
+                    </div>
 
-                </div>
+                </section>
 
-            </section>
+            )}
+
+            {/* Keep the placeholder condition separate from the status banner. */}
+            {isOutForDelivery && (
+                <section className="order-details-map-placeholder" aria-label="Delivery tracking map placeholder">
+
+                    <DeliveryTrackingMap
+                        customerLocation={customerLocation}
+                        restaurantLocation={restaurantLocation}
+                    />
+
+                </section>
+            )}
+
+            {!isCancelled && !isDelivered && deliveryBoy && (
+                <section className="order-details-delivery-hero">
+                    {showDeliveryBoyImage ? (
+                        <img
+                            className="order-details-delivery-hero-image"
+                            src={deliveryBoy.profileImage}
+                            alt={deliveryBoy.fullName || "Delivery partner"}
+                            onError={() => setFailedDeliveryBoyImage(deliveryBoy.profileImage)}
+                        />
+                    ) : (
+                        <div className="order-details-delivery-hero-avatar" aria-hidden="true">
+                            <FiUser />
+                        </div>
+                    )}
+
+                    <div className="order-details-delivery-hero-info">
+                        <span>Your Delivery Hero</span>
+                        <strong>{deliveryBoy.fullName || "Delivery partner"}</strong>
+                    </div>
+
+                    {deliveryBoy.mobileNumber ? (
+                        <a
+                            className="order-details-delivery-hero-call"
+                            href={`tel:${deliveryBoy.mobileNumber}`}
+                            aria-label={`Call delivery partner ${deliveryBoy.fullName || ""}`}
+                        >
+                            <FiPhoneCall />
+                        </a>
+                    ) : (
+                        <span className="order-details-delivery-hero-call unavailable" aria-label="Phone number unavailable">
+                            <FiPhoneCall />
+                        </span>
+                    )}
+                </section>
+            )}
 
             {/* Progress */}
             {!isCancelled && (
@@ -296,34 +337,32 @@ const OrderDetails = () => {
             )}
 
             {/* Preparing Information */}
-            {!isDelivered &&
-                !isCancelled &&
-                displayStatus !== "out_for_delivery" && (
+            {!isDelivered && !isCancelled && displayStatus !== "out_for_delivery" && (
 
-                    <section className="order-details-info-banner">
+                <section className="order-details-info-banner">
 
-                        <div className="order-details-info-icon">
-                            <FiPackage />
-                        </div>
+                    <div className="order-details-info-icon">
+                        <FiPackage />
+                    </div>
 
-                        <div>
+                    <div>
 
-                            <strong>
-                                {displayStatus === "preparing"
-                                    ? "The restaurant is preparing your food"
-                                    : "Your order is being processed"}
-                            </strong>
+                        <strong>
+                            {displayStatus === "preparing"
+                                ? "The restaurant is preparing your food"
+                                : "Your order is being processed"}
+                        </strong>
 
-                            <p>
-                                {displayStatus === "preparing"
-                                    ? "Your delicious food is being prepared with care."
-                                    : "We'll update you when your order moves to the next step."}
-                            </p>
+                        <p>
+                            {displayStatus === "preparing"
+                                ? "Your delicious food is being prepared with care."
+                                : "We'll update you when your order moves to the next step."}
+                        </p>
 
-                        </div>
+                    </div>
 
-                    </section>
-                )}
+                </section>
+            )}
 
             {/* Order Items */}
             <section className="order-details-card">

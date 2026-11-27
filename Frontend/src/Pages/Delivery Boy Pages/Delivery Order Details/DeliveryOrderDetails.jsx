@@ -9,7 +9,6 @@ import {
   LuClock3,
   LuFileText,
   LuMapPin,
-  LuNavigation,
   LuPackage,
   LuPhone,
   LuStore,
@@ -117,9 +116,6 @@ const DeliveryOrderDetails = () => {
   );
   const estimate = shop.deliveryTime || "30–40 min";
   const displayDistance = isAccepted ? assignment.distance : assignment.distanceToShop;
-  const originName = isAccepted ? (shop.name || "Restaurant") : "Your location";
-  const destinationName = isAccepted ? (address.area || "Customer") : (shop.name || "Restaurant");
-
   // Confirm before cancelling the active delivery.
   const handleCancel = () => {
     const confirmed = window.confirm("Cancel this delivery order?");
@@ -240,30 +236,16 @@ const DeliveryOrderDetails = () => {
         )}
       </article>
 
-      <section
-        className={"delivery-route-map " + (!isAccepted ? "before-accept" : "")}
-        aria-label={"Route from " + originName + " to " + destinationName}
-      >
-        <svg className="delivery-route-art" viewBox="0 0 520 210" preserveAspectRatio="none" aria-hidden="true">
-          <path className="delivery-map-road" d="M-20 35 C80 70 112 10 190 52 S304 111 354 60 S460 22 548 70" />
-          <path className="delivery-map-road" d="M-20 155 C72 118 104 192 194 154 S315 76 369 141 S475 191 544 144" />
-          <path className="delivery-map-road" d="M55 -20 C91 35 48 89 104 132 S174 197 153 230" />
-          <path className="delivery-map-road" d="M310 -20 C278 31 348 66 302 102 S266 173 328 230" />
-          <path className="delivery-map-route" d="M72 142 C150 145 152 111 214 120 S286 157 333 101 S406 54 448 60" />
-        </svg>
-        <div className="delivery-map-marker start">
-          {isAccepted ? <LuStore /> : <LuNavigation />}
-          <span>{originName}</span>
-        </div>
-        <div className="delivery-map-marker end">
-          {isAccepted ? <LuMapPin /> : <LuStore />}
-          <span>{destinationName}</span>
-        </div>
-        <div className="delivery-map-caption">
-          <LuNavigation />
-          <span>{isAccepted ? "Restaurant to delivery address" : "Your location to restaurant"}</span>
-        </div>
-      </section>
+      {/* map with live tracking */}
+      {isPickedUp && (
+        <section className="delivery-map-placeholder" aria-label="Delivery tracking map placeholder">
+          <LuMapPin aria-hidden="true" />
+          <div>
+            <h2>Live delivery tracking</h2>
+            <p>Delivery location will appear here.</p>
+          </div>
+        </section>
+      )}
 
       {/* delivery-route-metrics  */}
       <div className="delivery-route-metrics">

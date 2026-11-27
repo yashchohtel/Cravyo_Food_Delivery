@@ -5,7 +5,7 @@
     padding-bottom: 5rem !important;
 }
 
-.order-details-page.container{
+.order-details-page.container {
     padding: 0 1rem;
 }
 
@@ -47,7 +47,7 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    margin-top: 1.2rem;
+    /* margin-top: 1.2rem; */
     padding: 1rem;
     border-bottom: 0.1rem solid var(--border-color);
 }
@@ -161,6 +161,86 @@
 .order-details-status-cancelled .order-details-status-icon {
     background: #ffd8d8;
     color: var(--error-color);
+}
+
+.order-details-map-placeholder {
+    display: flex;
+    min-height: 25rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.2rem;
+    border: 0.1rem solid var(--border-color);
+    border-radius: 1rem;
+}
+
+.order-details-delivery-hero {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-top: 1rem;
+    padding: 1.2rem;
+    border: 0.1rem solid var(--border-color);
+    border-radius: 1rem;
+    background: var(--background-color);
+}
+
+.order-details-delivery-hero-image,
+.order-details-delivery-hero-avatar {
+    width: 4.4rem;
+    height: 4.4rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.order-details-delivery-hero-image {
+    object-fit: cover;
+}
+
+.order-details-delivery-hero-avatar {
+    display: grid;
+    place-items: center;
+    background: #fff1e9;
+    color: var(--primary-color);
+    font-size: 2rem;
+}
+
+.order-details-delivery-hero-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.order-details-delivery-hero-info span {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+.order-details-delivery-hero-info strong {
+    overflow: hidden;
+    font-size: 1.4rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.order-details-delivery-hero-call {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: #fff;
+    font-size: 1.7rem;
+    text-decoration: none;
+}
+
+.order-details-delivery-hero-call.unavailable {
+    background: #eef0f2;
+    color: var(--text-secondary);
 }
 
 /* Progress */
