@@ -285,36 +285,11 @@
 }
 
 .delivery-map-placeholder {
-    display: flex;
     min-height: 25rem;
-    align-items: center;
-    justify-content: center;
-    gap: 1.2rem;
-    padding: 2rem;
+    overflow: hidden;
     border: 0.1rem solid var(--border-color);
     border-radius: 1rem;
-    background:
-        linear-gradient(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82)),
-        repeating-linear-gradient(0deg, transparent 0, transparent 2.4rem, #e9ecef 2.5rem),
-        repeating-linear-gradient(90deg, transparent 0, transparent 2.4rem, #e9ecef 2.5rem);
-    color: var(--primary-color);
-}
-
-.delivery-map-placeholder > svg {
-    flex-shrink: 0;
-    font-size: 3rem;
-}
-
-.delivery-map-placeholder h2 {
-    color: var(--text-primary);
-    font-size: 1.5rem;
-}
-
-.delivery-map-placeholder p {
-    margin-top: 0.4rem;
-    color: var(--text-secondary);
-    font-size: 1.2rem;
-}
+  }
 
 .delivery-route-metrics {
     display: grid;

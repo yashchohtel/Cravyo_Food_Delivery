@@ -4,8 +4,6 @@ import { updateUserLocation } from "../../features/user/userThunk";
 
 const useUpdateLocation = () => { 
 
-    // console.log("useUpdateLocation hook initialized");
-
     const dispatch = useDispatch();
 
     useEffect(() => {

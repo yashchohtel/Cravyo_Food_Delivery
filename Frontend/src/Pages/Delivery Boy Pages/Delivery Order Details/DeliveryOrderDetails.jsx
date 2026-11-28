@@ -8,7 +8,6 @@ import {
   LuCircleCheck,
   LuClock3,
   LuFileText,
-  LuMapPin,
   LuPackage,
   LuPhone,
   LuStore,
@@ -16,6 +15,7 @@ import {
   LuWallet
 } from "react-icons/lu";
 import useDeliveryBoy from "../../../hooks/Delivery Boy Hooks/useDeliveryBoyHook.jsx";
+import DeliveryTrackingMap from "../../../Components/Ui/Delivery Tracking Map/DeliveryTrackingMap";
 import "./DeliveryOrderDetails.css";
 
 // Format order amounts as Indian rupees.
@@ -238,13 +238,16 @@ const DeliveryOrderDetails = () => {
 
       {/* map with live tracking */}
       {isPickedUp && (
+        
         <section className="delivery-map-placeholder" aria-label="Delivery tracking map placeholder">
-          <LuMapPin aria-hidden="true" />
-          <div>
-            <h2>Live delivery tracking</h2>
-            <p>Delivery location will appear here.</p>
-          </div>
+
+          <DeliveryTrackingMap
+            customerLocation={address}
+            restaurantLocation={shop.address}
+          />
+
         </section>
+
       )}
 
       {/* delivery-route-metrics  */}

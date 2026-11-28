@@ -39,7 +39,7 @@ const OrderDetails = () => {
     }
 
     console.log(order);
-    
+
     const isCancelled = order.status === "cancelled";
     const isDelivered = order.status === "delivered";
 
@@ -242,6 +242,7 @@ const OrderDetails = () => {
 
             {/* Keep the placeholder condition separate from the status banner. */}
             {isOutForDelivery && (
+
                 <section className="order-details-map-placeholder" aria-label="Delivery tracking map placeholder">
 
                     <DeliveryTrackingMap
@@ -249,42 +250,6 @@ const OrderDetails = () => {
                         restaurantLocation={restaurantLocation}
                     />
 
-                </section>
-            )}
-
-            {!isCancelled && !isDelivered && deliveryBoy && (
-                <section className="order-details-delivery-hero">
-                    {showDeliveryBoyImage ? (
-                        <img
-                            className="order-details-delivery-hero-image"
-                            src={deliveryBoy.profileImage}
-                            alt={deliveryBoy.fullName || "Delivery partner"}
-                            onError={() => setFailedDeliveryBoyImage(deliveryBoy.profileImage)}
-                        />
-                    ) : (
-                        <div className="order-details-delivery-hero-avatar" aria-hidden="true">
-                            <FiUser />
-                        </div>
-                    )}
-
-                    <div className="order-details-delivery-hero-info">
-                        <span>Your Delivery Hero</span>
-                        <strong>{deliveryBoy.fullName || "Delivery partner"}</strong>
-                    </div>
-
-                    {deliveryBoy.mobileNumber ? (
-                        <a
-                            className="order-details-delivery-hero-call"
-                            href={`tel:${deliveryBoy.mobileNumber}`}
-                            aria-label={`Call delivery partner ${deliveryBoy.fullName || ""}`}
-                        >
-                            <FiPhoneCall />
-                        </a>
-                    ) : (
-                        <span className="order-details-delivery-hero-call unavailable" aria-label="Phone number unavailable">
-                            <FiPhoneCall />
-                        </span>
-                    )}
                 </section>
             )}
 
@@ -333,6 +298,43 @@ const OrderDetails = () => {
                         );
                     })}
 
+                </section>
+            )}
+
+            {/* delivery boy */}
+            {!isCancelled && !isDelivered && deliveryBoy && (
+                <section className="order-details-delivery-hero">
+                    {showDeliveryBoyImage ? (
+                        <img
+                            className="order-details-delivery-hero-image"
+                            src={deliveryBoy.profileImage}
+                            alt={deliveryBoy.fullName || "Delivery partner"}
+                            onError={() => setFailedDeliveryBoyImage(deliveryBoy.profileImage)}
+                        />
+                    ) : (
+                        <div className="order-details-delivery-hero-avatar" aria-hidden="true">
+                            <FiUser />
+                        </div>
+                    )}
+
+                    <div className="order-details-delivery-hero-info">
+                        <span>Your Delivery Hero</span>
+                        <strong>{deliveryBoy.fullName || "Delivery partner"}</strong>
+                    </div>
+
+                    {deliveryBoy.mobileNumber ? (
+                        <a
+                            className="order-details-delivery-hero-call"
+                            href={`tel:${deliveryBoy.mobileNumber}`}
+                            aria-label={`Call delivery partner ${deliveryBoy.fullName || ""}`}
+                        >
+                            <FiPhoneCall />
+                        </a>
+                    ) : (
+                        <span className="order-details-delivery-hero-call unavailable" aria-label="Phone number unavailable">
+                            <FiPhoneCall />
+                        </span>
+                    )}
                 </section>
             )}
 
