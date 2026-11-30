@@ -176,8 +176,13 @@ export const getDeliveryAssignmentById = async (req, res, next) => {
         : null;
 
     const assignmentData = assignment.toObject();
-    
     assignmentData.distanceToShop = distanceToShop;
+    assignmentData.deliveryBoyLocation = hasDeliveryBoyLocation
+        ? {
+            latitude: deliveryBoyLatitude,
+            longitude: deliveryBoyLongitude
+        }
+        : null;
 
     return res.status(200).json({
         success: true,

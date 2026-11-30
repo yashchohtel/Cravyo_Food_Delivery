@@ -48,6 +48,16 @@ const OrderDetails = () => {
     const deliveryBoy = order.deliveryAssignment?.assignedTo;
     const customerLocation = order.deliveryAddress;
     const restaurantLocation = order.restaurant?.restaurantId?.address;
+    const deliveryBoyCoordinates = deliveryBoy?.location?.coordinates;
+    const deliveryBoyLocation = Array.isArray(deliveryBoyCoordinates) &&
+        Number.isFinite(deliveryBoyCoordinates[0]) &&
+        Number.isFinite(deliveryBoyCoordinates[1]) &&
+        !(deliveryBoyCoordinates[0] === 0 && deliveryBoyCoordinates[1] === 0)
+        ? {
+            longitude: deliveryBoyCoordinates[0],
+            latitude: deliveryBoyCoordinates[1]
+        }
+        : null;
     const showDeliveryBoyImage = Boolean(deliveryBoy?.profileImage) && failedDeliveryBoyImage !== deliveryBoy.profileImage;
 
     const displayStatus = isOutForDelivery ? "out_for_delivery" : order.status === "out_for_delivery" ? "preparing" : order.status;
@@ -248,6 +258,7 @@ const OrderDetails = () => {
                     <DeliveryTrackingMap
                         customerLocation={customerLocation}
                         restaurantLocation={restaurantLocation}
+                        deliveryBoyLocation={deliveryBoyLocation}
                     />
 
                 </section>

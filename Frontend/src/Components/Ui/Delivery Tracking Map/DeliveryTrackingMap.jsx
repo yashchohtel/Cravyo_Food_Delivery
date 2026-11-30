@@ -33,6 +33,13 @@ const restaurantIcon = L.divIcon({
   iconAnchor: [20, 20],
 });
 
+// Custom scooter marker for the delivery boy's saved location.
+const deliveryBoyIcon = L.icon({
+  iconUrl: "/delivery%20boy.png",
+  iconSize: [44, 44],
+  iconAnchor: [22, 22],
+});
+
 // Fetch and draw the driving route from the customer's home to the restaurant.
 const HomeToRestaurantRoute = ({ customerLocation, restaurantLocation }) => {
 
@@ -66,10 +73,12 @@ const HomeToRestaurantRoute = ({ customerLocation, restaurantLocation }) => {
 
         const positions = coordinates.map(([longitude, latitude]) => [latitude, longitude]);
         setRouteResult({ key: routeKey, positions });
-        map.fitBounds(
-          L.latLngBounds([...positions, [restaurantLatitude, restaurantLongitude]]),
-          { padding: [30, 30], maxZoom: 15 },
-        );
+        const routeBounds = L.latLngBounds([
+          ...positions,
+          [restaurantLatitude, restaurantLongitude],
+        ]);
+        if (map.getBounds().isValid()) routeBounds.extend(map.getBounds());
+        map.fitBounds(routeBounds, { padding: [30, 30], maxZoom: 15 });
       } catch (error) {
         if (error.name !== "AbortError") {
           setRouteResult({ key: routeKey, positions: [] });
@@ -119,17 +128,19 @@ const HomeToRestaurantRoute = ({ customerLocation, restaurantLocation }) => {
 };
 
 // component to render markers for customer and restaurant locations on the map
-const MapOrderLocations = ({ customerLocation, restaurantLocation }) => {
+const MapOrderLocations = ({ customerLocation, restaurantLocation, deliveryBoyLocation }) => {
 
   const map = useMap();
   const validCustomerLocation = isValidLocation(customerLocation);
   const validRestaurantLocation = isValidLocation(restaurantLocation);
+  const validDeliveryBoyLocation = isValidLocation(deliveryBoyLocation);
 
   useEffect(() => {
 
     const locations = [
       validCustomerLocation && [customerLocation.latitude, customerLocation.longitude],
       validRestaurantLocation && [restaurantLocation.latitude, restaurantLocation.longitude],
+      validDeliveryBoyLocation && [deliveryBoyLocation.latitude, deliveryBoyLocation.longitude],
     ].filter(Boolean);
 
     if (locations.length === 2) {
@@ -144,8 +155,11 @@ const MapOrderLocations = ({ customerLocation, restaurantLocation }) => {
     customerLocation?.longitude,
     restaurantLocation?.latitude,
     restaurantLocation?.longitude,
+    deliveryBoyLocation?.latitude,
+    deliveryBoyLocation?.longitude,
     validCustomerLocation,
     validRestaurantLocation,
+    validDeliveryBoyLocation,
   ]);
 
   return (
@@ -165,11 +179,18 @@ const MapOrderLocations = ({ customerLocation, restaurantLocation }) => {
           title="Restaurant location"
         />
       )}
+      {validDeliveryBoyLocation && (
+        <Marker
+          position={[deliveryBoyLocation.latitude, deliveryBoyLocation.longitude]}
+          icon={deliveryBoyIcon}
+          title="Delivery boy location"
+        />
+      )}
     </>
   );
 };
 
-const DeliveryTrackingMap = ({ customerLocation, restaurantLocation }) => {
+const DeliveryTrackingMap = ({ customerLocation, restaurantLocation, deliveryBoyLocation }) => {
 
   const initialLocation = isValidLocation(customerLocation)
     ? customerLocation
@@ -200,6 +221,7 @@ const DeliveryTrackingMap = ({ customerLocation, restaurantLocation }) => {
         <MapOrderLocations
           customerLocation={customerLocation}
           restaurantLocation={restaurantLocation}
+          deliveryBoyLocation={deliveryBoyLocation}
         />
 
       </MapContainer>

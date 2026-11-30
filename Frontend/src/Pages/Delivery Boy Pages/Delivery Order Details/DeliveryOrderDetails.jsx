@@ -244,6 +244,7 @@ const DeliveryOrderDetails = () => {
           <DeliveryTrackingMap
             customerLocation={address}
             restaurantLocation={shop.address}
+            deliveryBoyLocation={assignment.deliveryBoyLocation}
           />
 
         </section>
