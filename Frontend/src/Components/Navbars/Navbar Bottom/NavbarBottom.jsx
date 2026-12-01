@@ -1,7 +1,10 @@
 import './NavbarBottom.css'
 import { FiSearch } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
 
 const NavbarBottom = (props) => {
+
+  const navigate = useNavigate();
 
   // destructure props
   const {
@@ -38,7 +41,12 @@ const NavbarBottom = (props) => {
       <section className="navbar-bottom container">
 
         {/* Search */}
-        <div className="search-container">
+        <button
+          type="button"
+          className="search-container"
+          onClick={() => navigate("/search")}
+          aria-label="Search food and restaurants"
+        >
 
           {/* Search Icon */}
           <span className="searchIcon">
@@ -46,13 +54,9 @@ const NavbarBottom = (props) => {
           </span>
 
           {/* search input */}
-          <input
-            type="text"
-            placeholder="Search for food, restaurants..."
-            className="search-input"
-          />
+          <span className="search-input">Search for food, restaurants...</span>
 
-        </div>
+        </button>
 
         {/* veg mode button */}
         <div

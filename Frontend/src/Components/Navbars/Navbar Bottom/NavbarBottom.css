@@ -22,6 +22,10 @@
   border: 0.1rem solid var(--border-color);
   border-radius: 1.4rem;
   background: var(--surface-color);
+  color: var(--text-secondary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .search-container .searchIcon {
@@ -38,11 +42,13 @@
   outline: none;
   background: transparent;
   font-size: 1.4rem;
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  text-align: left;
 }
 
-.search-input::placeholder {
-  color: var(--text-secondary);
+.search-container:focus-visible {
+  outline: 0.2rem solid var(--primary-color);
+  outline-offset: 0.2rem;
 }
 
 /* veg mode button */

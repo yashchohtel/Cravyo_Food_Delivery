@@ -89,7 +89,7 @@ export const getFoodItem = async (req, res, next) => {
 export const getAllFoodItems = async (req, res, next) => {
 
     // Find all food items
-    const foodItems = await FoodItem.find().populate("shop", "name");
+    const foodItems = await FoodItem.find().populate("shop", "name address.city");
 
     res.status(200).json({
         success: true,

@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Auth from "../Pages/Auth/Auth";
 import Home from "../Pages/Home/Home.jsx";
+import SearchPage from "../Pages/Search Page/SearchPage.jsx";
 import PublicRoute from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import ForgotPassword from "../Pages/Forgot Password/ForgotPassword";
@@ -65,6 +66,9 @@ function AppRoutes() {
 
         {/* home route */}
         <Route path="/home" element={<ProtectedRoute> <Home /> </ProtectedRoute>} />
+
+        {/* customer search page */}
+        <Route path="/search" element={<ProtectedRoute> <SearchPage /> </ProtectedRoute>} />
 
         {/* Location Page */}
         <Route path="/location" element={<ProtectedRoute> <LocationPage /> </ProtectedRoute>} />
