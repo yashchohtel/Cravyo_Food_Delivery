@@ -324,6 +324,7 @@ export const getNearbyRestaurants = async (req, res, next) => {
     try {
 
         const { city, latitude, longitude } = req.query;
+        const foodPreference = req.query.foodPreference === "veg" ? "veg" : "all";
 
         // Check user location
         if (!city || !latitude || !longitude) {
@@ -331,12 +332,18 @@ export const getNearbyRestaurants = async (req, res, next) => {
         }
 
         // Get all restaurants from user's city
-        const shops = await Shop.find({
+        const shopQuery = {
             "address.city": {
                 $regex: `^${city}$`,
                 $options: "i"
             }
-        }).populate("owner", "name").lean();
+        };
+
+        if (foodPreference === "veg") {
+            shopQuery.foodType = "pureVeg";
+        }
+
+        const shops = await Shop.find(shopQuery).populate("owner", "name").lean();
 
         // Add distance to every restaurant
         const restaurants = shops.map((shop) => {

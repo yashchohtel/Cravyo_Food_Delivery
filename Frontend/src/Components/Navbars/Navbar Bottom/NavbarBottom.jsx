@@ -9,7 +9,7 @@ const NavbarBottom = (props) => {
   // destructure props
   const {
     userFoodPreference,  // user's current Food Preference
-    setUserFoodPreference,   // update food preference
+    onApplyFoodPreference,
     setIsFoodDialogOpen, // to set food prefrence dialog open close state
   } = props;
 
@@ -21,9 +21,7 @@ const NavbarBottom = (props) => {
     // If already in veg mode, switch back to all directly
     if (userFoodPreference === "veg") {
 
-      setUserFoodPreference("all");
-
-      localStorage.setItem("userFoodPreference", JSON.stringify("all"));
+      onApplyFoodPreference("all");
 
       return;
     }

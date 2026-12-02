@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import NavbarBottom from '../../Components/Navbars/Navbar Bottom/NavbarBottom';
 import CustomerBottomNavigation from '../../Components/Navbars/Customer Bottom Navigation/CustomerBottomNavigation';
 import NavbarTop from '../../Components/Navbars/Navbar Top/NavbarTop';
@@ -37,7 +37,6 @@ const Home = () => {
   const { isLocationErrorDialogOpen, locationError, isLocationLoading, userCurrentLocation } = useSelector((state) => state.location);
   const { banners, loading: bannerLoading } = useSelector((state) => state.promotionBanners);
   const { categories, loading: categoryLoading } = useSelector((state) => state.foodCategories);
-  const { popularFood } = useSelector((state) => state.foodItem);
   const { orders } = useSelector((state) => state.order);
 
   /* FOOD PREFRENCE ↓ -------------------------------------- */
@@ -61,6 +60,66 @@ const Home = () => {
     swiperRef,              // Swiper reference
     handleCategoryClick     // handle category selection
   } = useFoodCategories();
+
+  const [isFoodPreferenceLoading, setIsFoodPreferenceLoading] = useState(false);
+  const [foodPreferenceLoadingTarget, setFoodPreferenceLoadingTarget] = useState("all");
+  const [foodPreferenceError, setFoodPreferenceError] = useState("");
+  const restaurantRequestRef = useRef("");
+  const popularFoodRequestRef = useRef("");
+
+  const getLocationRequestData = useCallback(() => {
+    const { city, latitude, longitude } = userCurrentLocation || {};
+    if (!city || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+    return { city, latitude, longitude };
+  }, [userCurrentLocation]);
+
+  const loadPreferenceResults = useCallback((preference) => {
+    const location = getLocationRequestData();
+    if (!location) return Promise.reject(new Error("Your delivery location is not available yet."));
+
+    const restaurantKey = `${location.city}|${location.latitude}|${location.longitude}|${preference}`;
+    const foodKey = `${location.city}|${preference}`;
+    restaurantRequestRef.current = restaurantKey;
+    popularFoodRequestRef.current = foodKey;
+
+    return Promise.allSettled([
+      dispatch(getNearbyRestaurants({ ...location, foodPreference: preference })).unwrap(),
+      dispatch(getPopularFoodNearYou({ city: location.city, foodPreference: preference })).unwrap(),
+    ]).then((results) => {
+      const failedRequest = results.find((result) => result.status === "rejected");
+      if (failedRequest) throw failedRequest.reason;
+      return results.map((result) => result.value);
+    });
+  }, [dispatch, getLocationRequestData]);
+
+  const handleApplyFoodPreference = useCallback(async (preference) => {
+    setFoodPreferenceError("");
+    if (preference === userFoodPreference) {
+      setIsFoodDialogOpen(false);
+      return;
+    }
+
+    setFoodPreferenceLoadingTarget(preference);
+    setIsFoodPreferenceLoading(true);
+    try {
+      await loadPreferenceResults(preference);
+      setUserFoodPreference(preference);
+      localStorage.setItem("userFoodPreference", JSON.stringify(preference));
+      setIsFoodDialogOpen(false);
+    } catch (error) {
+      const message = typeof error === "string" ? error : error?.message;
+      setFoodPreferenceError(message || "Could not load these restaurants. Please try again.");
+      setIsFoodDialogOpen(true);
+      // Restore both lists to the currently applied preference if either request failed.
+      try {
+        await loadPreferenceResults(userFoodPreference);
+      } catch {
+        // The dialog will keep the error visible so the user can retry.
+      }
+    } finally {
+      setIsFoodPreferenceLoading(false);
+    }
+  }, [loadPreferenceResults, setIsFoodDialogOpen, setUserFoodPreference, userFoodPreference]);
 
   /* EFFECTS ↓ -------------------------------------------- */
 
@@ -105,30 +164,24 @@ const Home = () => {
   // Get restaurants based on user's location
   useEffect(() => {
 
-    if (!userCurrentLocation) return;
-
-    const { city, latitude, longitude } = userCurrentLocation;
-
-    if (!city || !latitude || !longitude) return;
-
-    dispatch(
-      getNearbyRestaurants({ city, latitude, longitude })
-    );
-
-  }, [userCurrentLocation, dispatch]);
+    const location = getLocationRequestData();
+    if (!location) return;
+    const key = `${location.city}|${location.latitude}|${location.longitude}|${userFoodPreference}`;
+    if (restaurantRequestRef.current === key) return;
+    restaurantRequestRef.current = key;
+    dispatch(getNearbyRestaurants({ ...location, foodPreference: userFoodPreference }));
+  }, [userCurrentLocation, userFoodPreference, dispatch, getLocationRequestData]);
 
   // get popular food based on your location 
   useEffect(() => {
 
-    if (popularFood?.length > 0) {
-      return;
-    }
-
-    if (userCurrentLocation?.city) {
-      dispatch(getPopularFoodNearYou(userCurrentLocation.city));
-    }
-
-  }, [userCurrentLocation, dispatch, popularFood]);
+    const city = userCurrentLocation?.city;
+    if (!city) return;
+    const key = `${city}|${userFoodPreference}`;
+    if (popularFoodRequestRef.current === key) return;
+    popularFoodRequestRef.current = key;
+    dispatch(getPopularFoodNearYou({ city, foodPreference: userFoodPreference }));
+  }, [userCurrentLocation, userFoodPreference, dispatch]);
 
   // dispatch get my orders
   useEffect(() => {
@@ -175,7 +228,9 @@ const Home = () => {
           {/* food preference dialog box */}
           <FoodPreferenceDialog
             onClose={() => setIsFoodDialogOpen(false)} // function to close current opened dialog box
-            setUserFoodPreference={setUserFoodPreference} // to set user food prefrence all / veg only
+            onApplyPreference={handleApplyFoodPreference}
+            errorMessage={foodPreferenceError}
+            currentPreference={userFoodPreference}
           />
 
         </Modal>
@@ -187,7 +242,7 @@ const Home = () => {
         <NavbarBottom
           setIsFoodDialogOpen={setIsFoodDialogOpen} // to set food prefrence dialog box open/close state
           userFoodPreference={userFoodPreference} // user's current Food Preference
-          setUserFoodPreference={setUserFoodPreference} // to set user food prefrence all / veg only
+          onApplyFoodPreference={handleApplyFoodPreference}
         />
 
         {/* home promotional slides */}
@@ -222,6 +277,21 @@ const Home = () => {
 
         {/* customer app navigation */}
         <CustomerBottomNavigation />
+
+        {isFoodPreferenceLoading && (
+          <div className="food-preference-transition-screen" role="status" aria-live="polite">
+            {foodPreferenceLoadingTarget === "veg" ? (
+              <img src="/vegImg.png" alt="Pure vegetarian" />
+            ) : (
+              <span className="food-preference-transition-spinner" aria-hidden="true" />
+            )}
+            <p>
+              {foodPreferenceLoadingTarget === "veg"
+                ? "Removing all non veg results for you..."
+                : "Showing all restaurants..."}
+            </p>
+          </div>
+        )}
 
       </div>
 

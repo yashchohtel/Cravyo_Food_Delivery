@@ -95,6 +95,12 @@
   transition: var(--transition-fast);
 }
 
+.food-preference-error {
+  margin: 1rem 0 0;
+  color: var(--error-color, #c62828);
+  font-size: 1.2rem;
+}
+
 .apply-btn:hover {
   background: var(--veg-dark);
 }

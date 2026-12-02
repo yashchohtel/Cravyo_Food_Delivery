@@ -7,27 +7,21 @@ const FoodPreferenceDialog = (props) => {
     // destructure props
     const {
         onClose, // to set food prefrence dialog open close state
-        setUserFoodPreference, // to set user food prefrence all / veg only
+        onApplyPreference,
+        errorMessage,
+        currentPreference = "all",
     } = props;
 
     /* -------------------------------------- */
 
     // state to store user selected prefrence
-    const [selectedPreference, setSelectedPreference] = useState("all");
+    const [selectedPreference, setSelectedPreference] = useState(currentPreference);
 
     /* -------------------------------------- */
 
     // function to handle apply function
     const handleApply = () => {
-
-        setUserFoodPreference(selectedPreference);
-
-        localStorage.setItem(
-            "userFoodPreference",
-            JSON.stringify(selectedPreference)
-        );
-
-        onClose();
+        onApplyPreference(selectedPreference);
     };
 
     return (
@@ -88,6 +82,12 @@ const FoodPreferenceDialog = (props) => {
                     </label>
 
                 </div>
+
+                {errorMessage && (
+                    <p className="food-preference-error" role="alert">
+                        {errorMessage}
+                    </p>
+                )}
 
                 <div className="remember-choice">
                     <span>Remember my choice going forward</span>

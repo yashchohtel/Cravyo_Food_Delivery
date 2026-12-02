@@ -357,6 +357,7 @@ export const getPopularFoodNearYou = async (req, res, next) => {
     try {
 
         const { city } = req.query;
+        const foodPreference = req.query.foodPreference === "veg" ? "veg" : "all";
 
         // Check user city
         if (!city) {
@@ -364,20 +365,32 @@ export const getPopularFoodNearYou = async (req, res, next) => {
         }
 
         // Find restaurants from user's city
-        const shops = await Shop.find({
+        const shopQuery = {
             "address.city": {
                 $regex: `^${city}$`,
                 $options: "i"
             }
-        }).select("_id");
+        };
+
+        if (foodPreference === "veg") {
+            shopQuery.foodType = "pureVeg";
+        }
+
+        const shops = await Shop.find(shopQuery).select("_id");
 
         const shopIds = shops.map((shop) => shop._id);
 
         // Find available food items from those restaurants
-        const foodItems = await FoodItem.find({
+        const foodQuery = {
             shop: { $in: shopIds },
             isAvailable: true
-        })
+        };
+
+        if (foodPreference === "veg") {
+            foodQuery.isVeg = true;
+        }
+
+        const foodItems = await FoodItem.find(foodQuery)
             .populate("shop", "name")
             .sort({ rating: -1, totalReviews: -1 })
             .limit(10);

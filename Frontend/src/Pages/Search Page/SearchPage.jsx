@@ -66,12 +66,7 @@ const SearchPage = () => {
     if (requestedCityRef.current === cityKey) return;
     requestedCityRef.current = cityKey;
 
-    const hasCityResults = nearbyRestaurants.some(
-      (restaurant) => normalize(restaurant.address?.city) === cityKey,
-    );
-    if (hasCityResults) return;
-
-    dispatch(getNearbyRestaurants({ city, latitude, longitude }))
+    dispatch(getNearbyRestaurants({ city, latitude, longitude, foodPreference: "all" }))
       .unwrap()
       .catch((error) => setRestaurantLoadError(String(error)));
   }, [dispatch, userCurrentLocation, nearbyRestaurants]);
@@ -158,6 +153,7 @@ const SearchPage = () => {
         city: userCurrentLocation.city,
         latitude: userCurrentLocation.latitude,
         longitude: userCurrentLocation.longitude,
+        foodPreference: "all",
       })).unwrap().catch((error) => setRestaurantLoadError(String(error)));
     }
   };

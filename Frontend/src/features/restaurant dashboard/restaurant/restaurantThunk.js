@@ -86,12 +86,12 @@ export const updateRestaurantStatus = createAsyncThunk("restaurant/updateRestaur
 });
 
 // Thunk to get nearby restaurants
-export const getNearbyRestaurants = createAsyncThunk("restaurant/getNearbyRestaurants", async ({ city, latitude, longitude }, { rejectWithValue }) => {
+export const getNearbyRestaurants = createAsyncThunk("restaurant/getNearbyRestaurants", async ({ city, latitude, longitude, foodPreference = "all" }, { rejectWithValue }) => {
 
     try {
 
         // Get nearby restaurants API call
-        const { data } = await api.get(`/api/shop/getNearbyRestaurants?city=${encodeURIComponent(city)}&latitude=${latitude}&longitude=${longitude}`);
+        const { data } = await api.get(`/api/shop/getNearbyRestaurants?city=${encodeURIComponent(city)}&latitude=${latitude}&longitude=${longitude}&foodPreference=${foodPreference}`);
 
         // Return success response
         return data;

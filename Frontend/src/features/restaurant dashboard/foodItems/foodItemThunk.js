@@ -74,11 +74,15 @@ export const deleteFoodItem = createAsyncThunk("foodItem/deleteFoodItem", async 
 });
 
 // Get popular food near you
-export const getPopularFoodNearYou = createAsyncThunk("foodItem/getPopularFoodNearYou", async (city, { rejectWithValue }) => {
+export const getPopularFoodNearYou = createAsyncThunk("foodItem/getPopularFoodNearYou", async (params, { rejectWithValue }) => {
 
     try {
 
-        const { data } = await api.get(`/api/foodItem/getPopularFoodNearYou?city=${city}`);
+        const { city, foodPreference = "all" } = typeof params === "string"
+            ? { city: params }
+            : params;
+
+        const { data } = await api.get(`/api/foodItem/getPopularFoodNearYou?city=${encodeURIComponent(city)}&foodPreference=${foodPreference}`);
 
         return data;
 
