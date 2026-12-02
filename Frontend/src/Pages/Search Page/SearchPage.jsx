@@ -158,9 +158,8 @@ const SearchPage = () => {
     }
   };
 
-  const openFoodRestaurant = (food) => {
-    const shopId = food.shop?._id || food.shop;
-    if (shopId) navigate(`/restaurant/${shopId}`);
+  const openFoodDetail = (food) => {
+    if (food?._id) navigate(`/food/${food._id}`);
   };
 
   return (
@@ -284,7 +283,7 @@ const SearchPage = () => {
                         type="button"
                         className="search-page-food-result"
                         key={food._id}
-                        onClick={() => openFoodRestaurant(food)}
+                        onClick={() => openFoodDetail(food)}
                         disabled={!food.shop?._id && typeof food.shop !== "string"}
                       >
                         <img src={food.image} alt="" loading="lazy" />

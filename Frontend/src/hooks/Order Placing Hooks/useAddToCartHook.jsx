@@ -18,6 +18,18 @@ const useAddToCartHook = (restaurant) => {
     // different restaurant alert
     const [showRestaurantAlert, setShowRestaurantAlert] = useState(false);
 
+    // Popular food items may contain only the populated shop reference, so resolve a safe fallback here too.
+    const foodShop = selectedFood?.shop;
+    const foodShopId = foodShop && typeof foodShop === "object"
+        ? foodShop._id || foodShop.id
+        : foodShop || selectedFood?.shopId;
+    const targetRestaurant = restaurant || (foodShopId ? {
+        _id: foodShopId,
+        name: typeof foodShop === "object" ? foodShop.name || "Restaurant" : selectedFood?.shopName || "Restaurant",
+        image: typeof foodShop === "object" ? foodShop.image || "" : "",
+        address: typeof foodShop === "object" ? foodShop.address || {} : {},
+    } : null);
+
     // open bottom sheet
     const openAddToCart = (food) => {
         setSelectedFood(food);
@@ -28,10 +40,10 @@ const useAddToCartHook = (restaurant) => {
     // actual add to cart
     const handleAddToCart = (quantity) => {
 
-        if (!selectedFood) return;
+        if (!selectedFood || !targetRestaurant?._id) return;
 
         // different restaurant
-        if (cartRestaurant?.id && cartRestaurant.id !== restaurant._id) {
+        if (cartRestaurant?.id && String(cartRestaurant.id) !== String(targetRestaurant._id)) {
             setShowRestaurantAlert(true);
             return;
         }
@@ -51,12 +63,12 @@ const useAddToCartHook = (restaurant) => {
                 isVeg: selectedFood.isVeg,
 
                 restaurant: {
-                    id: restaurant._id,
-                    name: restaurant.name,
-                    image: restaurant.image,
-                    address: restaurant.address,
-                    distance: restaurant.distance,
-                    deliveryTime: restaurant.deliveryTime
+                    id: targetRestaurant._id,
+                    name: targetRestaurant.name,
+                    image: targetRestaurant.image,
+                    address: targetRestaurant.address,
+                    distance: targetRestaurant.distance,
+                    deliveryTime: targetRestaurant.deliveryTime
                 }
 
             })
@@ -69,6 +81,8 @@ const useAddToCartHook = (restaurant) => {
 
     // clear old cart and add new food
     const clearCartAndAdd = (quantity) => {
+
+        if (!selectedFood || !targetRestaurant?._id) return;
 
         dispatch(clearCart());
 
@@ -86,12 +100,12 @@ const useAddToCartHook = (restaurant) => {
                 isVeg: selectedFood.isVeg,
 
                 restaurant: {
-                    id: restaurant._id,
-                    name: restaurant.name,
-                    image: restaurant.image,
-                    address: restaurant.address,
-                    distance: restaurant.distance,
-                    deliveryTime: restaurant.deliveryTime
+                    id: targetRestaurant._id,
+                    name: targetRestaurant.name,
+                    image: targetRestaurant.image,
+                    address: targetRestaurant.address,
+                    distance: targetRestaurant.distance,
+                    deliveryTime: targetRestaurant.deliveryTime
                 }
 
             })

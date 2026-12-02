@@ -12,7 +12,7 @@ import FoodCardSkeleton from "../../Skeletons/Food Card Skeleton/FoodCardSkeleto
 import { useSelector } from "react-redux";
 
 
-const PopularFoodNearYou = () => {
+const PopularFoodNearYou = ({ onAddFood }) => {
 
     const navigate = useNavigate();
 
@@ -112,6 +112,7 @@ const PopularFoodNearYou = () => {
 
                             <FoodCard
                                 food={food}
+                                onAdd={onAddFood}
                             />
 
                         </SwiperSlide>

@@ -391,7 +391,7 @@ export const getPopularFoodNearYou = async (req, res, next) => {
         }
 
         const foodItems = await FoodItem.find(foodQuery)
-            .populate("shop", "name")
+            .populate("shop", "name image address deliveryTime")
             .sort({ rating: -1, totalReviews: -1 })
             .limit(10);
 

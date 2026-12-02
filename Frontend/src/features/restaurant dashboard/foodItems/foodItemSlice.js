@@ -1,9 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { createFoodItem, deleteFoodItem, getAllFoodItems, getPopularFoodNearYou, updateFoodItem } from "./foodItemThunk";
+import { createFoodItem, deleteFoodItem, getAllFoodItems, getFoodItemById, getPopularFoodNearYou, updateFoodItem } from "./foodItemThunk";
 
 const initialState = {
     foodItems: [],
     popularFood: [],
+    selectedFoodItem: null,
+    selectedFoodLoading: false,
     createLoading: false,
     getLoading: false,
     updateLoading: false,
@@ -72,6 +74,19 @@ const foodItemSlice = createSlice({
 
             .addCase(getAllFoodItems.rejected, (state, action) => {
                 state.getLoading = false;
+                state.errorMessage = action.payload;
+            })
+
+            .addCase(getFoodItemById.pending, (state) => {
+                state.selectedFoodLoading = true;
+                state.selectedFoodItem = null;
+            })
+            .addCase(getFoodItemById.fulfilled, (state, action) => {
+                state.selectedFoodLoading = false;
+                state.selectedFoodItem = action.payload;
+            })
+            .addCase(getFoodItemById.rejected, (state, action) => {
+                state.selectedFoodLoading = false;
                 state.errorMessage = action.payload;
             })
 

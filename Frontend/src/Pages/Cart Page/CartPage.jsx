@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
 
 import {
     IoArrowBack,
@@ -13,6 +14,8 @@ import {
 
 import "./CartPage.css";
 import { clearCart, decreaseQuantity, increaseQuantity, removeFromCart } from "../../features/cart/cartSlice";
+import { updateCartRestaurant } from "../../features/cart/cartSlice";
+import { getShopById } from "../../features/restaurant dashboard/restaurant/restaurantThunk";
 
 
 const CartPage = () => {
@@ -27,7 +30,16 @@ const CartPage = () => {
         totalItems,
         totalPrice
     } = useSelector((state) => state.cart);
+    const { selectedRestaurant, selectedRestaurantLoading } = useSelector((state) => state.restaurant);
 
+    useEffect(() => {
+        if (!restaurant?.id || (restaurant.image && restaurant.address?.city && restaurant.address?.state)) return;
+        if (selectedRestaurant?._id && String(selectedRestaurant._id) === String(restaurant.id)) {
+            dispatch(updateCartRestaurant(selectedRestaurant));
+            return;
+        }
+        if (!selectedRestaurantLoading) dispatch(getShopById(restaurant.id));
+    }, [dispatch, restaurant, selectedRestaurant, selectedRestaurantLoading]);
 
     // empty cart
     if (!items || items.length === 0) {

@@ -1,0 +1,18 @@
+.food-detail-page{min-height:100vh;background:#fff;padding-bottom:20rem;color:var(--text-primary,#202124)}
+.food-detail-image-wrap{height:32rem;position:relative;background:#f5f2ef}
+.food-detail-hero{display:block;width:100%;height:100%;object-fit:cover}
+.food-detail-back{position:absolute;top:1.6rem;left:1.6rem;width:4.4rem;height:4.4rem;border:0;border-radius:50%;background:#ffffffed;font-size:2.2rem;display:grid;place-items:center;box-shadow:0 .2rem 1rem #0002}
+.food-detail-image-wrap .food-detail-type{position:absolute;bottom:1.4rem;left:1.6rem;padding:.6rem .9rem;background:white;border-radius:.6rem;font-size:1.1rem;font-weight:700}
+.food-detail-type{border:1px solid currentColor}.food-detail-type.veg{color:#159447}.food-detail-type.nonveg{color:#d52b2b}
+.food-detail-content{padding:2rem 1.8rem}
+.food-detail-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.food-detail-content h1{margin:0 0 .8rem;font-size:2.5rem;line-height:1.2}
+.food-detail-rating{display:flex;align-items:center;gap:.4rem;color:#159447;font-size:1.4rem;font-weight:700}.food-detail-rating svg{color:#f2a900}.food-detail-rating span{color:#777;font-weight:400}
+.food-detail-price{font-size:2rem;white-space:nowrap}
+.food-detail-description{margin:1.5rem 0;font-size:1.5rem;line-height:1.6;color:var(--text-secondary,#666)}
+.food-detail-divider{height:1px;background:#eee;margin:2rem 0}.food-detail-section-title{font-size:1.7rem;margin:0 0 1rem}
+.food-detail-restaurant{width:100%;display:flex;align-items:center;gap:1.2rem;padding:1.2rem;border:1px solid #eee;border-radius:1.2rem;background:#fff;text-align:left;box-shadow:0 .3rem 1.2rem #0000000a}
+.food-detail-restaurant img{width:5.8rem;height:5.8rem;object-fit:cover;border-radius:.9rem}.food-detail-restaurant span:nth-child(2){display:grid;gap:.5rem;flex:1}.food-detail-restaurant strong{font-size:1.5rem}.food-detail-restaurant small{display:flex;align-items:center;gap:.3rem;color:#777;font-size:1.2rem}.food-detail-restaurant-link{color:var(--primary-color,#ff5722);font-size:1.3rem;font-weight:700}
+.food-detail-actions{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:1.2rem 1.6rem calc(1.2rem + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -.3rem 1.2rem #0001}.food-detail-actions button{width:100%;height:5rem;border:0;border-radius:1rem;background:var(--primary-color,#ff5722);color:#fff;font-size:1.6rem;font-weight:700}
+.food-detail-actions.has-cart-bar{bottom:7.8rem}.food-detail-actions button:disabled{opacity:.65}
+.food-detail-state{min-height:60vh;display:grid;place-items:center;font-size:1.6rem}

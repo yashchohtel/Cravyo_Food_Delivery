@@ -25,6 +25,7 @@ import MyRestaurant from "../Pages/Restaurant Pages/My Restaurant/MyRestaurant.j
 import AllRestaurants from "../Pages/Restaurant Pages/All Restaurants/AllRestaurants.jsx";
 import AllPopularFood from "../Pages/All Popular Food/AllPopularFood.jsx";
 import RestaurantDetail from "../Pages/Restaurant Pages/Restaurant Detail/RestaurantDetail.jsx";
+import FoodDetail from "../Pages/Food Detail/FoodDetail.jsx";
 import CartPage from "../Pages/Cart Page/CartPage.jsx";
 import CheckoutPage from "../Pages/Checkout Page/CheckoutPage.jsx";
 import OrderSuccess from "../Pages/Order Success/OrderSuccess.jsx";
@@ -84,6 +85,9 @@ function AppRoutes() {
 
         {/* restaurant detail page */}
         <Route path="/restaurant/:restaurantId" element={<ProtectedRoute> <RestaurantDetail /> </ProtectedRoute>} />
+
+        {/* customer food detail page */}
+        <Route path="/food/:foodId" element={<ProtectedRoute><FoodDetail /></ProtectedRoute>} />
 
         {/* cart page */}
         <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />

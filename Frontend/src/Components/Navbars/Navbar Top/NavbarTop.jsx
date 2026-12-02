@@ -1,14 +1,17 @@
 import './NavbarTop.css';
-import { useSelector } from 'react-redux';
-import { FaLocationDot } from 'react-icons/fa6';
+import { useDispatch, useSelector } from 'react-redux';
+import { FaLocationDot, FaStore } from 'react-icons/fa6';
 import { IoIosArrowForward } from 'react-icons/io';
 import { FiShoppingBag, FiUser, FiX } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { getShopById } from '../../../features/restaurant dashboard/restaurant/restaurantThunk.js';
+import { updateCartRestaurant } from '../../../features/cart/cartSlice.js';
 
 const NavbarTop = () => {
 
   const { user } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
 
   const {
     userCurrentLocation,
@@ -21,6 +24,16 @@ const NavbarTop = () => {
     totalItems,
     totalPrice
   } = useSelector((state) => state.cart);
+  const { selectedRestaurant, selectedRestaurantLoading } = useSelector((state) => state.restaurant);
+
+  useEffect(() => {
+    if (!restaurant?.id || (restaurant.image && restaurant.address?.city && restaurant.address?.state)) return;
+    if (selectedRestaurant?._id && String(selectedRestaurant._id) === String(restaurant.id)) {
+      dispatch(updateCartRestaurant(selectedRestaurant));
+      return;
+    }
+    if (!selectedRestaurantLoading) dispatch(getShopById(restaurant.id));
+  }, [dispatch, restaurant, selectedRestaurant, selectedRestaurantLoading]);
 
   const displayLocation =
     selectedLocation?.address
@@ -195,16 +208,26 @@ const NavbarTop = () => {
 
             <div className="cart-drawer__restaurant">
 
-              <img
-                src={restaurant?.image}
-                alt={restaurant?.name}
-              />
+              {restaurant?.image ? (
+                <img
+                  src={restaurant.image}
+                  alt={restaurant?.name || 'Restaurant'}
+                />
+              ) : (
+                <div className="cart-drawer__restaurant-placeholder" aria-hidden="true">
+                  <FaStore />
+                </div>
+              )}
 
               <div>
 
                 <h3>
                   {restaurant?.name}
                 </h3>
+
+                <span>
+                  {[restaurant?.address?.city, restaurant?.address?.state].filter(Boolean).join(', ') || 'Restaurant address unavailable'}
+                </span>
 
                 <span>
                   {restaurant?.deliveryTime}

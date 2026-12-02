@@ -35,6 +35,15 @@ export const getAllFoodItems = createAsyncThunk("foodItem/getAllFoodItems", asyn
     }
 });
 
+export const getFoodItemById = createAsyncThunk("foodItem/getFoodItemById", async (id, { rejectWithValue }) => {
+    try {
+        const { data } = await api.get(`/api/foodItem/getFoodItem/${id}`);
+        return data.foodItem;
+    } catch (error) {
+        return rejectWithValue(error.response?.data?.message || "Food item fetch failed");
+    }
+});
+
 // update food item
 export const updateFoodItem = createAsyncThunk("foodItem/updateFoodItem", async ({ id, formData }, { rejectWithValue }) => {
 

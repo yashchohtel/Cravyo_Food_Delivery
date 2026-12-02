@@ -25,6 +25,8 @@ import PopularFoodNearYou from '../../Components/Ui/Popular Food Near You/Popula
 import { getPopularFoodNearYou } from '../../features/restaurant dashboard/foodItems/foodItemThunk.js';
 import { getMyOrders } from '../../features/order/orderThunk.js';
 import ActiveOrderFloatingBar from '../../Components/Ui/Active Order Floating Bar/ActiveOrderFloatingBar.jsx';
+import AddToCartBottomSheet from '../../Components/Ui/Add To Cart Bottom Sheet/AddToCartBottomSheet.jsx';
+import useAddToCartHook from '../../hooks/Order Placing Hooks/useAddToCartHook.jsx';
 
 const Home = () => {
 
@@ -37,7 +39,48 @@ const Home = () => {
   const { isLocationErrorDialogOpen, locationError, isLocationLoading, userCurrentLocation } = useSelector((state) => state.location);
   const { banners, loading: bannerLoading } = useSelector((state) => state.promotionBanners);
   const { categories, loading: categoryLoading } = useSelector((state) => state.foodCategories);
+  const { nearbyRestaurants } = useSelector((state) => state.restaurant);
   const { orders } = useSelector((state) => state.order);
+  const [foodForCart, setFoodForCart] = useState(null);
+  const shopForCart = foodForCart?.shop;
+  const shopIdForCart = shopForCart && typeof shopForCart === 'object' ? shopForCart._id : shopForCart;
+  const nearbyShopForCart = nearbyRestaurants.find((shop) => String(shop._id) === String(shopIdForCart));
+  const cartRestaurant = shopForCart && typeof shopForCart === 'object' && shopIdForCart ? {
+    ...(nearbyShopForCart || {}),
+    ...shopForCart,
+    _id: shopIdForCart,
+    name: shopForCart.name || nearbyShopForCart?.name || 'Restaurant',
+    image: shopForCart.image || nearbyShopForCart?.image || '',
+    address: shopForCart.address || nearbyShopForCart?.address || {},
+    deliveryTime: shopForCart.deliveryTime || nearbyShopForCart?.deliveryTime,
+  } : nearbyShopForCart || (shopIdForCart ? {
+    _id: shopIdForCart,
+    name: typeof shopForCart === 'object' ? shopForCart.name : foodForCart?.shopName || 'Restaurant',
+    image: typeof shopForCart === 'object' ? shopForCart.image || '' : '',
+    address: typeof shopForCart === 'object' ? shopForCart.address || {} : {},
+  } : null);
+  const cartActions = useAddToCartHook(cartRestaurant);
+
+  useEffect(() => {
+    if (foodForCart) cartActions.openAddToCart(foodForCart);
+    // The cart hook returns action functions that are recreated on render; only reopen when the selected food changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [foodForCart]);
+
+  const closeFoodCartSheet = () => {
+    cartActions.closeAddToCart();
+    setFoodForCart(null);
+  };
+
+  const addFoodToCart = (quantity) => {
+    cartActions.handleAddToCart(quantity);
+    if (!cartActions.showRestaurantAlert) setFoodForCart(null);
+  };
+
+  const clearCartAndAddFood = (quantity) => {
+    cartActions.clearCartAndAdd(quantity);
+    setFoodForCart(null);
+  };
 
   /* FOOD PREFRENCE ↓ -------------------------------------- */
 
@@ -267,7 +310,17 @@ const Home = () => {
         )}
 
         {/* pupular food near you */}
-        <PopularFoodNearYou />
+        <PopularFoodNearYou onAddFood={setFoodForCart} />
+
+        {cartActions.isAddToCartOpen && (
+          <AddToCartBottomSheet
+            food={cartActions.selectedFood}
+            onClose={closeFoodCartSheet}
+            onAddToCart={addFoodToCart}
+            showRestaurantAlert={cartActions.showRestaurantAlert}
+            onClearCartAndAdd={clearCartAndAddFood}
+          />
+        )}
 
         {/* restaurent near you  */}
         <RestaurantsNearYou />
@@ -278,6 +331,7 @@ const Home = () => {
         {/* customer app navigation */}
         <CustomerBottomNavigation />
 
+        {/* food prefrence */}
         {isFoodPreferenceLoading && (
           <div className="food-preference-transition-screen" role="status" aria-live="polite">
             {foodPreferenceLoadingTarget === "veg" ? (

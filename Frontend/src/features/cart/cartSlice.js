@@ -237,6 +237,20 @@ const cartSlice = createSlice({
 
 
             localStorage.removeItem("cart");
+        },
+
+        updateCartRestaurant: (state, action) => {
+            if (!state.restaurant?.id || String(state.restaurant.id) !== String(action.payload?._id)) return;
+            state.restaurant = {
+                ...state.restaurant,
+                id: action.payload._id,
+                name: action.payload.name || state.restaurant.name,
+                image: action.payload.image || state.restaurant.image,
+                address: action.payload.address || state.restaurant.address,
+                distance: action.payload.distance ?? state.restaurant.distance,
+                deliveryTime: action.payload.deliveryTime || state.restaurant.deliveryTime,
+            };
+            localStorage.setItem("cart", JSON.stringify(state));
         }
 
     }
@@ -249,7 +263,8 @@ export const {
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
-    clearCart
+    clearCart,
+    updateCartRestaurant
 } = cartSlice.actions;
 
 
