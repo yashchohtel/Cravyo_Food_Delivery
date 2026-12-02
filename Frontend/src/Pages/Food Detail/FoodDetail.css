@@ -16,3 +16,119 @@
 .food-detail-actions{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:1.2rem 1.6rem calc(1.2rem + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -.3rem 1.2rem #0001}.food-detail-actions button{width:100%;height:5rem;border:0;border-radius:1rem;background:var(--primary-color,#ff5722);color:#fff;font-size:1.6rem;font-weight:700}
 .food-detail-actions.has-cart-bar{bottom:7.8rem}.food-detail-actions button:disabled{opacity:.65}
 .food-detail-state{min-height:60vh;display:grid;place-items:center;font-size:1.6rem}
+
+/* Responsive Food Detail layout */
+.food-detail-page {
+    min-height: 100dvh;
+    padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+}
+
+.food-detail-image-wrap {
+    height: clamp(24rem, 58vw, 48rem);
+    overflow: hidden;
+}
+
+.food-detail-content {
+    width: min(100%, 82rem);
+    margin: 0 auto;
+    padding: 2rem 1.6rem;
+}
+
+.food-detail-title-row > div { min-width: 0; }
+.food-detail-content h1 { overflow-wrap: anywhere; }
+.food-detail-description { overflow-wrap: anywhere; }
+
+.food-detail-restaurant {
+    min-width: 0;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.food-detail-restaurant span:nth-child(2) { min-width: 0; }
+.food-detail-restaurant strong { overflow-wrap: anywhere; }
+.food-detail-restaurant small { overflow-wrap: anywhere; }
+
+.food-detail-actions {
+    padding-bottom: calc(1.2rem + env(safe-area-inset-bottom));
+}
+
+.food-detail-actions.has-cart-bar {
+    bottom: calc(7.8rem + env(safe-area-inset-bottom));
+}
+
+.food-detail-actions button {
+    min-width: 0;
+}
+
+@media (max-width: 36rem) {
+    .food-detail-page {
+        padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+    }
+
+    .food-detail-image-wrap { height: 28rem; }
+    .food-detail-back { top: 1.2rem; left: 1.2rem; width: 4rem; height: 4rem; }
+    .food-detail-image-wrap .food-detail-type { bottom: 1rem; left: 1.2rem; }
+    .food-detail-content { padding: 1.7rem 1.2rem; }
+
+    .food-detail-title-row { gap: 0.8rem; }
+    .food-detail-content h1 { font-size: 2.2rem; }
+    .food-detail-rating { flex-wrap: wrap; font-size: 1.2rem; }
+    .food-detail-price { font-size: 1.8rem; }
+    .food-detail-description { margin: 1.2rem 0; font-size: 1.35rem; }
+
+    .food-detail-restaurant { gap: 0.9rem; padding: 1rem; }
+    .food-detail-restaurant img { width: 5rem; height: 5rem; }
+    .food-detail-restaurant strong { font-size: 1.3rem; }
+    .food-detail-restaurant small { font-size: 1.05rem; }
+    .food-detail-restaurant-link { font-size: 1.15rem; }
+
+    .food-detail-actions { padding: 1rem 1.2rem calc(1rem + env(safe-area-inset-bottom)); }
+    .food-detail-actions button { height: 4.8rem; font-size: 1.45rem; }
+    .food-detail-actions.has-cart-bar { bottom: calc(7.8rem + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 22.5rem) {
+    .food-detail-image-wrap { height: 24rem; }
+    .food-detail-content { padding-right: 1rem; padding-left: 1rem; }
+    .food-detail-title-row { flex-wrap: wrap; align-items: center; }
+    .food-detail-price { margin-left: auto; }
+    .food-detail-restaurant { gap: 0.7rem; }
+    .food-detail-restaurant-link { font-size: 1.05rem; }
+}
+
+@media (min-width: 48rem) {
+    .food-detail-page {
+        max-width: 96rem;
+        margin: 0 auto;
+        padding-bottom: calc(12rem + env(safe-area-inset-bottom));
+        border-right: 0.1rem solid #f0f0f0;
+        border-left: 0.1rem solid #f0f0f0;
+    }
+
+    .food-detail-image-wrap { height: 38rem; }
+    .food-detail-content { padding: 2.6rem 3rem; }
+    .food-detail-content h1 { font-size: 3rem; }
+    .food-detail-price { font-size: 2.3rem; }
+    .food-detail-description { font-size: 1.6rem; }
+    .food-detail-section-title { font-size: 2rem; }
+    .food-detail-restaurant { padding: 1.5rem; }
+    .food-detail-restaurant img { width: 6.8rem; height: 6.8rem; }
+
+    .food-detail-actions {
+        left: 50%;
+        right: auto;
+        width: min(100%, 96rem);
+        transform: translateX(-50%);
+        padding: 1.2rem 3rem calc(1.2rem + env(safe-area-inset-bottom));
+    }
+
+    .food-detail-actions button { max-width: 90rem; margin: 0 auto; }
+}
+
+@media (min-width: 64rem) {
+    .food-detail-image-wrap { height: 42rem; }
+    .food-detail-content { padding: 3rem 4rem; }
+    .food-detail-actions.has-cart-bar { bottom: calc(8.8rem + env(safe-area-inset-bottom)); }
+}

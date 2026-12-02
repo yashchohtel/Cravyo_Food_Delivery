@@ -11,8 +11,30 @@
 }
 
 .customer-profile-heading {
+    position: relative;
     margin-bottom: 2rem;
     text-align: center;
+}
+
+.customer-profile-back-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    border: 0.1rem solid var(--border-color);
+    border-radius: 50%;
+    background: var(--background-color);
+    color: var(--text-primary);
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.customer-profile-back-button:focus-visible {
+    outline: 0.2rem solid var(--primary-color);
+    outline-offset: 0.2rem;
 }
 
 .customer-profile-heading p {
@@ -262,6 +284,29 @@
     outline: 0.2rem solid var(--primary-color);
     outline-offset: 0.2rem;
 }
+
+.customer-profile-logout-button {
+    display: flex;
+    width: 100%;
+    min-height: 4.8rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 1.6rem;
+    padding: 1rem 1.4rem;
+    border: 0.1rem solid #e54848;
+    border-radius: 1.2rem;
+    background: var(--background-color);
+    color: #d93636;
+    font-family: inherit;
+    font-size: 1.35rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.customer-profile-logout-button svg { font-size: 1.8rem; }
+.customer-profile-logout-button:disabled { opacity: 0.65; cursor: wait; }
+.customer-profile-logout-button:focus-visible { outline: 0.2rem solid #e54848; outline-offset: 0.2rem; }
 
 @media (min-width: 64rem) {
     .customer-profile-content {

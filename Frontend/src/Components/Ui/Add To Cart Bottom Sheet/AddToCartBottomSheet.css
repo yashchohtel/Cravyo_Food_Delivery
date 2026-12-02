@@ -393,3 +393,137 @@
     }
 
 }
+
+/* Responsive sizing and safe-area handling */
+.addToCartOverlay {
+    align-items: flex-end;
+    justify-content: center;
+    padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.addToCartBottomSheet {
+    width: min(100%, 58rem);
+    max-height: min(92dvh, 82rem);
+    padding: clamp(1.2rem, 4vw, 2.4rem);
+    padding-bottom: max(1.6rem, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.addToCartImageWrapper {
+    height: clamp(14rem, 48vw, 24rem);
+}
+
+.addToCartFoodName h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: clamp(1.7rem, 5vw, 2.2rem);
+}
+
+.addToCartFoodDescription {
+    overflow-wrap: anywhere;
+}
+
+.addToCartButton,
+.addToCartAlertActions {
+    position: sticky;
+    bottom: -0.1rem;
+    z-index: 2;
+    background-clip: padding-box;
+}
+
+.addToCartAlertActions {
+    padding-top: 0.8rem;
+    padding-bottom: 0.2rem;
+    background: #fff;
+}
+
+@media (max-width: 36rem) {
+    .addToCartBottomSheet {
+        border-radius: 2rem 2rem 0 0;
+        padding-right: 1.4rem;
+        padding-left: 1.4rem;
+    }
+
+    .addToCartImageWrapper {
+        height: clamp(15rem, 54vw, 20rem);
+        border-radius: 1.2rem;
+    }
+
+    .addToCartFoodInfo {
+        padding-top: 1.2rem;
+    }
+
+    .addToCartFoodPrice {
+        font-size: 1.6rem;
+    }
+
+    .addToCartFoodDescription {
+        font-size: 1.3rem;
+    }
+
+    .addToCartQuantity {
+        margin: 1.2rem auto;
+    }
+
+    .addToCartCancelButton,
+    .addToCartClearButton {
+        min-width: 0;
+        height: 4.4rem;
+        padding: 0 0.8rem;
+        font-size: 1.25rem;
+    }
+}
+
+@media (min-width: 48rem) {
+    .addToCartOverlay {
+        align-items: center;
+        padding: 2.4rem;
+    }
+
+    .addToCartBottomSheet {
+        width: min(100%, 52rem);
+        max-height: min(88dvh, 80rem);
+        border-radius: 2rem;
+        animation: addToCartModalIn 0.24s ease-out;
+    }
+
+    .addToCartImageWrapper {
+        height: 26rem;
+    }
+}
+
+@media (min-width: 80rem) {
+    .addToCartBottomSheet {
+        width: min(100%, 58rem);
+        padding: 2.6rem;
+    }
+
+    .addToCartImageWrapper {
+        height: 30rem;
+    }
+}
+
+@media (max-height: 42rem) and (max-width: 47.99rem) {
+    .addToCartBottomSheet {
+        max-height: 96dvh;
+        padding-top: 1rem;
+    }
+
+    .addToCartImageWrapper {
+        height: clamp(11rem, 36vh, 16rem);
+    }
+
+    .addToCartFoodInfo {
+        padding-top: 0.9rem;
+    }
+}
+
+@keyframes addToCartModalIn {
+    from { opacity: 0; transform: translateY(1rem) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .addToCartBottomSheet { animation-duration: 0.01ms; }
+}

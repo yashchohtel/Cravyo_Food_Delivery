@@ -130,6 +130,8 @@ const NavbarTop = () => {
           <button
             className="icon-btn"
             type="button"
+            aria-label="Open profile"
+            onClick={() => navigate('/profile')}
           >
 
             {user?.profileImage &&

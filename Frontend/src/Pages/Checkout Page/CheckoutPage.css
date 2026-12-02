@@ -940,3 +940,162 @@
 .checkoutPage__placeOrderButton {
     font-size: 1.4rem;
 }
+
+/* Small-screen fit and safe-area spacing */
+@media (max-width: 36rem) {
+    .checkoutPage {
+        min-height: 100dvh;
+        padding: 0 1.2rem calc(8.5rem + env(safe-area-inset-bottom));
+    }
+
+    .checkoutPage__header {
+        gap: 0.9rem;
+        padding: 1rem 0 1.2rem;
+    }
+
+    .checkoutPage__section {
+        margin-top: 1.6rem;
+    }
+
+    .checkoutPage__savedAddressContent,
+    .checkoutPage__restaurantInfo,
+    .checkoutPage__foodInfo {
+        min-width: 0;
+    }
+
+    .checkoutPage__savedAddressContent p,
+    .checkoutPage__savedAddressContent span {
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .checkoutPage__restaurantCard {
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+    }
+
+    .checkoutPage__restaurantCard img {
+        width: 5.4rem;
+        height: 5.4rem;
+    }
+
+    .checkoutPage__restaurantInfo p {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .checkoutPage__items {
+        padding-right: 0.9rem;
+        padding-left: 0.9rem;
+    }
+
+    .checkoutPage__foodItem {
+        gap: 0.7rem;
+    }
+
+    .checkoutPage__foodItem img {
+        width: 4.8rem;
+        height: 4.8rem;
+    }
+
+    .checkoutPage__foodNameRow h3 {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .checkoutPage__bottomBar {
+        width: 100%;
+        padding: 0.8rem 1.2rem calc(0.8rem + env(safe-area-inset-bottom));
+    }
+
+    .checkoutPage__placeOrderButton {
+        min-width: 0;
+        min-height: 4.6rem;
+        padding: 0 0.8rem;
+        font-size: 1.25rem;
+    }
+}
+
+/* Tablet */
+@media (min-width: 48rem) {
+    .checkoutPage {
+        min-height: 100dvh;
+        padding: 1rem 2.4rem calc(10rem + env(safe-area-inset-bottom));
+    }
+
+    .checkoutPage__header {
+        padding: 1.4rem 0;
+    }
+
+    .checkoutPage__header h1 { font-size: 2.3rem; }
+    .checkoutPage__section { margin-top: 2.4rem; }
+
+    .checkoutPage__sectionHeader h2,
+    .checkoutPage__billSection h2,
+    .checkoutPage__paymentSection h2 { font-size: 1.9rem; }
+
+    .checkoutPage__paymentOptions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+    }
+
+    .checkoutPage__paymentOption { min-height: 7rem; padding: 1.3rem; }
+    .checkoutPage__paymentContent strong { font-size: 1.3rem; }
+    .checkoutPage__paymentContent span { font-size: 1.1rem; }
+
+    .checkoutPage__restaurantCard { padding: 1.3rem; }
+    .checkoutPage__restaurantCard img { width: 7rem; height: 7rem; }
+    .checkoutPage__restaurantInfo h3 { font-size: 1.5rem; }
+    .checkoutPage__restaurantInfo p,
+    .checkoutPage__restaurantInfo span { font-size: 1.15rem; }
+
+    .checkoutPage__foodItem { padding: 1.4rem 0; gap: 1.2rem; }
+    .checkoutPage__foodItem img { width: 6.5rem; height: 6.5rem; }
+    .checkoutPage__foodNameRow h3 { font-size: 1.4rem; }
+    .checkoutPage__foodInfo p,
+    .checkoutPage__foodQuantity strong { font-size: 1.2rem; }
+
+    .checkoutPage__billCard { padding: 1.8rem; }
+    .checkoutPage__billRow { font-size: 1.2rem; }
+    .checkoutPage__billTotal span,
+    .checkoutPage__billTotal strong { font-size: 1.5rem; }
+
+    .checkoutPage__bottomBar {
+        width: min(calc(100% - 4rem), 76rem);
+        padding: 1.2rem 1.6rem;
+        border: 1px solid #e8eeeb;
+        border-bottom: 0;
+        border-radius: 1.6rem 1.6rem 0 0;
+    }
+
+    .checkoutPage__bottomTotal span { font-size: 1.2rem; }
+    .checkoutPage__bottomTotal strong { font-size: 1.8rem; }
+    .checkoutPage__placeOrderButton { max-width: 38rem; min-height: 5.2rem; font-size: 1.45rem; }
+}
+
+/* Desktop: keep checkout content readable and centered */
+@media (min-width: 64rem) {
+    .checkoutPage {
+        max-width: 102rem;
+        margin: 2rem auto 0;
+        padding: 2.4rem 4rem calc(12rem + env(safe-area-inset-bottom));
+        border: 1px solid #eef0ef;
+        border-radius: 2rem;
+        background: #ffffff;
+        box-shadow: 0 0.8rem 3rem #17251c0a;
+    }
+
+    .checkoutPage__header h1 { font-size: 2.5rem; }
+    .checkoutPage__section { margin-top: 2.8rem; }
+
+    .checkoutPage__bottomBar {
+        width: min(calc(100% - 6rem), 102rem);
+        padding: 1.4rem 2rem;
+        border-radius: 1.6rem 1.6rem 0 0;
+    }
+}

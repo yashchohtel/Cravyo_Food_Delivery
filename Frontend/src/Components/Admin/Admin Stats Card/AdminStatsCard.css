@@ -70,3 +70,14 @@
   background-color: #fff7e6;
   color: #f59e0b;
 }
+
+.admin-stats-card { min-width: 0; }
+.stats-card-info { min-width: 0; flex-wrap: wrap; gap: 0.35rem 0.7rem; }
+.stats-card-title { overflow-wrap: anywhere; }
+
+@media (max-width: 36rem) {
+  .admin-stats-card { gap: 0.9rem; padding: 0.9rem; }
+  .stats-card-icon { width: 3.6rem; height: 3.6rem; }
+  .stats-card-title { font-size: 1.2rem; }
+  .stats-card-value { font-size: 1.6rem; }
+}

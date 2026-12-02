@@ -115,3 +115,80 @@
     color: var(--text-secondary);
     font-size: 1.3rem;
 }
+
+/* Keep the page clear of the fixed customer navigation. */
+.my-orders-page {
+    min-height: 100dvh;
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+}
+
+.my-orders-page.container {
+    width: min(100%, 124rem);
+    padding-right: 1.2rem;
+    padding-left: 1.2rem;
+}
+
+.my-orders-tabs {
+    padding-bottom: 0.3rem;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.my-orders-tabs button {
+    flex: 0 0 auto;
+    min-width: 7rem;
+}
+
+.my-orders-list {
+    min-width: 0;
+}
+
+.my-orders-empty {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 36rem) {
+    .my-orders-page.container {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+
+    .my-orders-header {
+        height: 5.2rem;
+    }
+
+    .my-orders-header h1 { font-size: 1.7rem; }
+    .my-orders-tabs { gap: 0.6rem; margin-top: 1.2rem; }
+    .my-orders-tabs button { height: 3.6rem; padding: 0 1.2rem; font-size: 1.2rem; }
+    .my-orders-list { gap: 1rem; margin-top: 1.5rem; }
+    .my-orders-empty { padding: 4rem 1rem; }
+}
+
+@media (min-width: 48rem) {
+    .my-orders-page.container {
+        padding-right: 2.4rem;
+        padding-left: 2.4rem;
+    }
+
+    .my-orders-header { height: 6.4rem; }
+    .my-orders-header h1 { font-size: 2.2rem; }
+    .my-orders-back-button { left: 0.4rem; }
+    .my-orders-tabs { gap: 1rem; margin-top: 2rem; }
+    .my-orders-tabs button { min-width: 10rem; height: 4.4rem; font-size: 1.45rem; }
+    .my-orders-list { gap: 1.6rem; margin-top: 2.4rem; }
+}
+
+@media (min-width: 80rem) {
+    .my-orders-page.container {
+        padding-right: 3.2rem;
+        padding-left: 3.2rem;
+    }
+
+    .my-orders-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 2rem;
+    }
+}

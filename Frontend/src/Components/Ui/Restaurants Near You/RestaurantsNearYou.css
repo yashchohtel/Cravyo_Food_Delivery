@@ -37,3 +37,15 @@
 .restaurantSwiper .swiper-slide {
     width: 24rem;
 }
+
+@media (max-width: 36rem) {
+    .restaurantsNearYou { margin-top: 2rem; }
+    .restaurantsNearYouHeader { gap: 1rem; margin-bottom: 1rem; }
+    .restaurantsNearYouHeader h2 { min-width: 0; font-size: 1.65rem; }
+    .seeAllRestaurants { flex-shrink: 0; font-size: 1.25rem; }
+}
+
+@media (min-width: 48rem) {
+    .restaurantsNearYou { margin-top: 3.2rem; }
+    .restaurantSwiper .swiper-slide { width: 28rem; }
+}

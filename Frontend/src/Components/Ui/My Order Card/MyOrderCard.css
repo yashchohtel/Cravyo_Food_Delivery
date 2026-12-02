@@ -281,3 +281,67 @@
 .my-order-status-cancelled .my-order-status-arrow {
     color: var(--error-color);
 }
+
+/* Prevent order details and progress labels from overflowing on phones. */
+.my-order-card {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.my-order-restaurant > div:last-child {
+    min-width: 0;
+}
+
+.my-order-restaurant p {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.my-order-progress-step span {
+    overflow-wrap: anywhere;
+}
+
+.my-order-status-content p {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+    .my-order-card { padding: 1.1rem; border-radius: 1rem; }
+
+    .my-order-card-header { gap: 0.6rem; }
+    .my-order-restaurant { gap: 0.7rem; }
+    .my-order-restaurant-image { width: 4.4rem; height: 4.4rem; }
+    .my-order-restaurant h3 { font-size: 1.3rem; }
+    .my-order-restaurant p { gap: 0.35rem; font-size: 1rem; }
+
+    .my-order-card-amount { gap: 0.4rem; }
+    .my-order-card-amount strong { font-size: 1.3rem; }
+    .my-order-card-amount span { padding: 0.35rem 0.55rem; font-size: 0.9rem; }
+
+    .my-order-progress { margin-top: 1.6rem; }
+    .my-order-progress-circle { width: 2.1rem; height: 2.1rem; font-size: 1rem; }
+    .my-order-progress-line { top: 1rem; }
+    .my-order-progress-step span { margin-top: 0.5rem; font-size: 0.8rem; }
+
+    .my-order-status-message { gap: 0.7rem; margin-top: 1.2rem; padding: 0.9rem; }
+    .my-order-status-icon { width: 2.8rem; height: 2.8rem; font-size: 1.4rem; }
+    .my-order-status-content strong { font-size: 1.15rem; }
+    .my-order-status-content p { font-size: 1rem; }
+    .my-order-status-arrow { font-size: 1.5rem; }
+}
+
+@media (min-width: 48rem) {
+    .my-order-card { padding: 1.8rem; border-radius: 1.5rem; }
+
+    .my-order-restaurant-image { width: 6rem; height: 6rem; }
+    .my-order-restaurant h3 { font-size: 1.7rem; }
+    .my-order-restaurant p { font-size: 1.2rem; }
+    .my-order-card-amount strong { font-size: 1.7rem; }
+    .my-order-progress { margin-top: 2.4rem; }
+    .my-order-progress-circle { width: 2.7rem; height: 2.7rem; font-size: 1.25rem; }
+    .my-order-progress-line { top: 1.3rem; }
+    .my-order-progress-step span { font-size: 1.05rem; }
+    .my-order-status-message { padding: 1.4rem; }
+    .my-order-status-content strong { font-size: 1.45rem; }
+    .my-order-status-content p { font-size: 1.2rem; }
+}

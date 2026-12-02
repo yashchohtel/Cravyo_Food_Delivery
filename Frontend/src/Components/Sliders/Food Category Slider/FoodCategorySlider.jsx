@@ -28,6 +28,13 @@ const FoodCategorySlider = (props) => {
                     }}
                     slidesPerView={5}
                     spaceBetween={5}
+                    breakpoints={{
+                        0: { slidesPerView: 4.1, spaceBetween: 2 },
+                        380: { slidesPerView: 4.6, spaceBetween: 4 },
+                        480: { slidesPerView: 5, spaceBetween: 5 },
+                        768: { slidesPerView: 7, spaceBetween: 8 },
+                        1100: { slidesPerView: 9, spaceBetween: 10 },
+                    }}
                     className="categorySwiper"
                 >
 

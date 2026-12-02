@@ -541,3 +541,133 @@
     font-size: 2rem;
     color: var(--text-secondary);
 }
+
+/* Responsive page width and room for the fixed customer navigation. */
+.order-details-page {
+    min-height: 100dvh;
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box;
+}
+
+.order-details-page.container {
+    width: min(100%, 92rem);
+    padding-right: 1.2rem;
+    padding-left: 1.2rem;
+}
+
+.order-details-map-placeholder {
+    min-width: 0;
+    height: clamp(20rem, 48vw, 42rem);
+    min-height: 20rem;
+    overflow: hidden;
+}
+
+.order-details-status-banner > div:last-child,
+.order-details-info-banner > div:last-child,
+.order-details-info-card > div:last-child,
+.order-details-help > div:nth-child(2) {
+    min-width: 0;
+}
+
+.order-details-status-banner p,
+.order-details-status-banner span,
+.order-details-restaurant-info p,
+.order-details-info-banner p,
+.order-details-info-card p,
+.order-details-info-card span,
+.order-details-help p {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+    .order-details-page.container {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+
+    .order-details-header { height: 5.2rem; }
+    .order-details-header h1 { font-size: 1.7rem; }
+    .order-details-restaurant { gap: 0.8rem; padding: 0.9rem 0; }
+    .order-details-restaurant-image { width: 4.8rem; height: 4.8rem; }
+    .order-details-restaurant-info h2 { font-size: 1.35rem; }
+    .order-details-restaurant-info p { font-size: 1rem; line-height: 1.35; }
+    .order-details-rate-button { flex-shrink: 0; padding: 0.65rem 0.9rem; font-size: 1rem; }
+
+    .order-details-status-banner { gap: 0.8rem; padding: 1.1rem; }
+    .order-details-status-icon { width: 3.4rem; height: 3.4rem; font-size: 1.7rem; }
+    .order-details-status-banner h3 { font-size: 1.25rem; }
+    .order-details-status-banner p { font-size: 1rem; line-height: 1.35; }
+    .order-details-status-banner span { font-size: 0.95rem; }
+
+    .order-details-map-placeholder { height: 23rem; min-height: 23rem; }
+    .order-details-delivery-hero { gap: 0.8rem; padding: 1rem; }
+    .order-details-delivery-hero-image,
+    .order-details-delivery-hero-avatar { width: 4rem; height: 4rem; }
+    .order-details-delivery-hero-info span { font-size: 1rem; }
+    .order-details-delivery-hero-info strong { font-size: 1.25rem; }
+    .order-details-delivery-hero-call { width: 3.7rem; height: 3.7rem; }
+
+    .order-details-progress { margin-top: 0.8rem; padding: 1.2rem 0.1rem; }
+    .order-details-progress-circle { width: 2.2rem; height: 2.2rem; font-size: 1rem; }
+    .order-details-progress-line { top: 1.05rem; }
+    .order-details-progress-step span { margin-top: 0.5rem; font-size: 0.75rem; overflow-wrap: anywhere; }
+
+    .order-details-info-banner,
+    .order-details-info-card,
+    .order-details-help { gap: 0.8rem; padding: 1rem; }
+    .order-details-info-icon,
+    .order-details-info-card-icon,
+    .order-details-help-icon { width: 3.2rem; height: 3.2rem; }
+
+    .order-details-card { padding: 1.2rem; }
+    .order-details-item { gap: 0.8rem; }
+    .order-details-item-image { width: 4.5rem; height: 4.5rem; }
+    .order-details-item-info h3 { font-size: 1.1rem; }
+    .order-details-item > strong { font-size: 1.1rem; }
+}
+
+@media (min-width: 48rem) {
+    .order-details-page.container {
+        padding-right: 2.4rem;
+        padding-left: 2.4rem;
+    }
+
+    .order-details-header { height: 6.4rem; }
+    .order-details-header h1 { font-size: 2.2rem; }
+    .order-details-restaurant { padding: 1.4rem 1rem; }
+    .order-details-restaurant-image { width: 6.5rem; height: 6.5rem; }
+    .order-details-restaurant-info h2 { font-size: 1.8rem; }
+    .order-details-restaurant-info p { font-size: 1.3rem; }
+
+    .order-details-status-banner { padding: 1.8rem; }
+    .order-details-status-banner h3 { font-size: 1.7rem; }
+    .order-details-status-banner p { font-size: 1.3rem; }
+    .order-details-status-banner span { font-size: 1.1rem; }
+    .order-details-map-placeholder { height: 34rem; min-height: 34rem; }
+
+    .order-details-progress { padding-right: 1.2rem; padding-left: 1.2rem; }
+    .order-details-progress-circle { width: 3rem; height: 3rem; font-size: 1.3rem; }
+    .order-details-progress-line { top: 1.45rem; }
+    .order-details-progress-step span { font-size: 1.1rem; }
+
+    .order-details-card { padding: 1.8rem; border-radius: 1.4rem; }
+    .order-details-card h2 { font-size: 1.7rem; }
+    .order-details-item-image { width: 6rem; height: 6rem; }
+    .order-details-item-info h3,
+    .order-details-item > strong { font-size: 1.4rem; }
+    .order-details-item-info p,
+    .order-details-price-row { font-size: 1.25rem; }
+    .order-details-info-card p { overflow-wrap: anywhere; }
+}
+
+@media (min-width: 64rem) {
+    .order-details-page.container {
+        padding-right: 3rem;
+        padding-left: 3rem;
+    }
+
+    .order-details-map-placeholder { height: 40rem; min-height: 40rem; }
+    .order-details-card,
+    .order-details-info-card,
+    .order-details-help { margin-top: 1.8rem; }
+}

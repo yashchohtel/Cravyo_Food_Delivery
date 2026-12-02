@@ -13,6 +13,8 @@
 
 .promotion-slider {
   width: 100%;
+  aspect-ratio: 2.05 / 1;
+  max-height: 42rem;
   border-radius: 1.5rem;
   overflow: hidden;
   border: 1px solid var(--border-color);
@@ -29,6 +31,34 @@
   height: 100%;
   display: block;
   object-fit: contain;
+  background: #fffaf6;
+}
+
+@media (min-width: 48rem) {
+  .promotionSlideCont {
+    margin-top: 1.6rem;
+  }
+
+  .promotion-slider {
+    aspect-ratio: 2.65 / 1;
+  }
+}
+
+@media (min-width: 80rem) {
+  .promotion-slider {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+@media (max-width: 36rem) {
+  .promotionSlideCont.container {
+    padding-right: 1.2rem;
+    padding-left: 1.2rem;
+  }
+
+  .promotion-slider {
+    border-radius: 1.2rem;
+  }
 }
 
 /* Pagination */

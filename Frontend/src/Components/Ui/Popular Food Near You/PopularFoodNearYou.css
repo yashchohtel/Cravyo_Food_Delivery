@@ -75,6 +75,18 @@
     width: 100%;
 }
 
+@media (max-width: 36rem) {
+    .popularFoodNearYou { margin-top: 2rem; }
+    .popularFoodNearYouHeader { margin-bottom: 1rem; gap: 1rem; }
+    .popularFoodNearYouHeader h2 { min-width: 0; font-size: 1.65rem; }
+    .popularFoodSeeAll { flex-shrink: 0; font-size: 1.25rem; }
+}
+
+@media (min-width: 48rem) {
+    .popularFoodNearYou { margin-top: 3.2rem; }
+    .popularFoodNearYouHeader h2 { font-size: 2rem; }
+}
+
 /* =========================
    MOBILE
 ========================= */

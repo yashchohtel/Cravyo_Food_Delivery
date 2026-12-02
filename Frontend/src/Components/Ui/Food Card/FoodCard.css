@@ -192,6 +192,24 @@
     color: #ffffff;
 }
 
+@media (max-width: 36rem) {
+    .foodCardImageWrapper { height: clamp(9rem, 32vw, 12rem); }
+    .foodCardContent { padding: 0.8rem; }
+    .foodCardName { font-size: 1.12rem; }
+    .foodCardShop { font-size: 0.95rem; }
+    .foodCardInfo { gap: 0.45rem; }
+    .foodCardRating, .foodCardPrice { font-size: 0.9rem; }
+    .foodCardAddButton { min-width: 3.4rem; height: 2.3rem; font-size: 0.9rem; }
+}
+
+@media (min-width: 48rem) {
+    .foodCardImageWrapper { height: 15rem; }
+    .foodCardContent { padding: 1.2rem; }
+    .foodCardName { font-size: 1.35rem; }
+    .foodCardShop, .foodCardRating, .foodCardPrice { font-size: 1.1rem; }
+    .foodCardAddButton { min-width: 4.5rem; height: 2.8rem; font-size: 1rem; }
+}
+
 
 /* ================================
    MOBILE

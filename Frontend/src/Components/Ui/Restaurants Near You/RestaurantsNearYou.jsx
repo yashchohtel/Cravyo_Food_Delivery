@@ -32,6 +32,13 @@ const RestaurantsNearYou = () => {
                 freeMode={true}
                 spaceBetween={1.2 * 10}
                 slidesPerView={1.4}
+                breakpoints={{
+                    0: { slidesPerView: 1.25, spaceBetween: 10 },
+                    380: { slidesPerView: 1.55, spaceBetween: 12 },
+                    600: { slidesPerView: 2.2, spaceBetween: 14 },
+                    900: { slidesPerView: 3.2, spaceBetween: 16 },
+                    1200: { slidesPerView: 4, spaceBetween: 18 },
+                }}
                 className="restaurantSwiper"
             >
                 {nearbyRestaurants.map((restaurant) => (

@@ -158,3 +158,25 @@
     color: #999999;
     font-size: 1rem;
 }
+
+@media (max-width: 48rem) {
+    .recent-content-card { height: auto; min-height: 0; }
+    .recent-content-header { min-height: 5.8rem; height: auto; gap: 0.8rem; padding: 1rem; }
+    .recent-content-header h2 { font-size: 1.55rem; }
+    .recent-view-all { flex-shrink: 0; padding: 0.8rem 1rem; font-size: 1.05rem; }
+    .recent-content-body { height: auto; max-height: none; overflow: visible; padding: 0 1rem; }
+    .recent-content-row {
+        grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        gap: 0.5rem 0.9rem;
+        min-height: 7.5rem;
+        padding: 0.8rem 0.2rem;
+    }
+    .recent-content-row > :first-child { grid-column: 1; grid-row: 1 / 3; }
+    .recent-content-row .bannerImageCont { width: 5.2rem; }
+    .recent-content-row .categoryImageCont .recent-content-image { width: 4.4rem; }
+    .recent-content-row .recent-content-info { grid-column: 2 / 4; grid-row: 1; }
+    .recent-content-info h3 { font-size: 1.3rem; }
+    .recent-content-row .recent-content-order { grid-column: 2; grid-row: 2; font-size: 1.1rem; }
+    .recent-content-row .recent-content-status { grid-column: 3; grid-row: 2; width: 6.5rem; height: 2.8rem; font-size: 1rem; }
+}

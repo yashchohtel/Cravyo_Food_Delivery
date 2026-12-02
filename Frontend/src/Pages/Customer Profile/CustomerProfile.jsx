@@ -1,21 +1,24 @@
 import { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { LuBike, LuCamera, LuChevronRight, LuCircleUserRound, LuKeyRound, LuMail, LuPhone, LuStore } from "react-icons/lu";
-import { updateProfileImage } from "../../features/auth/authThunk";
+import { LuArrowLeft, LuBike, LuCamera, LuChevronRight, LuCircleUserRound, LuKeyRound, LuLogOut, LuMail, LuPhone, LuShieldCheck, LuStore } from "react-icons/lu";
+import { logoutUser, updateProfileImage } from "../../features/auth/authThunk";
 import "./CustomerProfile.css";
 
 const CustomerProfile = () => {
+    const navigate = useNavigate();
     const dispatch = useDispatch();
     const { user, formLoading } = useSelector((state) => state.auth);
     const imageInputRef = useRef(null);
     const [imageFailed, setImageFailed] = useState(false);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const fullName = user?.fullName || "Customer";
     const firstLetter = fullName.charAt(0).toUpperCase();
     const isRestaurantOwner = user?.roles?.includes("restaurantOwner");
     const isDeliveryPartner = user?.roles?.includes("deliveryBoy");
+    const isAdmin = user?.roles?.includes("admin");
 
     const handleImageChange = async (event) => {
         const selectedImage = event.target.files?.[0];
@@ -33,10 +36,30 @@ const CustomerProfile = () => {
         }
     };
 
+    const handleLogout = async () => {
+        setIsLoggingOut(true);
+        try {
+            await dispatch(logoutUser()).unwrap();
+            navigate("/", { replace: true });
+        } catch (error) {
+            toast.error(error || "Unable to log out. Please try again.");
+        } finally {
+            setIsLoggingOut(false);
+        }
+    };
+
     return (
         <main className="customer-profile-page">
             <section className="customer-profile-content">
                 <header className="customer-profile-heading">
+                    <button
+                        type="button"
+                        className="customer-profile-back-button"
+                        onClick={() => navigate(-1)}
+                        aria-label="Go back"
+                    >
+                        <LuArrowLeft aria-hidden="true" />
+                    </button>
                     <p>MY ACCOUNT</p>
                     <h1>Profile</h1>
                 </header>
@@ -108,6 +131,17 @@ const CustomerProfile = () => {
                 </Link>
 
                 <section className="customer-profile-actions" aria-label="Account options">
+                    {isAdmin && (
+                        <Link className="customer-profile-action-card" to="/admin">
+                            <span className="customer-profile-detail-icon"><LuShieldCheck aria-hidden="true" /></span>
+                            <span>
+                                <strong>Go to admin panel</strong>
+                                <small>Manage Cravyo platform settings and content.</small>
+                            </span>
+                            <LuChevronRight aria-hidden="true" />
+                        </Link>
+                    )}
+
                     <Link
                         className="customer-profile-action-card"
                         to={isRestaurantOwner ? "/restaurant/admin-panel" : "/restaurant/create"}
@@ -144,6 +178,16 @@ const CustomerProfile = () => {
                         </Link>
                     )}
                 </section>
+
+                <button
+                    type="button"
+                    className="customer-profile-logout-button"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                >
+                    <LuLogOut aria-hidden="true" />
+                    {isLoggingOut ? "Logging out…" : "Log out"}
+                </button>
 
             </section>
         </main>

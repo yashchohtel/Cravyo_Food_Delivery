@@ -15,9 +15,31 @@
 }
 
 .delivery-partner-join-heading {
+    position: relative;
     padding: 2.5rem 2rem;
     background: #fff0e9;
     text-align: center;
+}
+
+.delivery-partner-join-back {
+    position: absolute;
+    top: 1.4rem;
+    left: 1.4rem;
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    border: 0.1rem solid #ffffff;
+    border-radius: 50%;
+    background: #ffffffd9;
+    color: var(--text-primary);
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.delivery-partner-join-back:focus-visible {
+    outline: 0.2rem solid var(--primary-color);
+    outline-offset: 0.2rem;
 }
 
 .delivery-partner-join-icon {

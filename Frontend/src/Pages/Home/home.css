@@ -1,5 +1,9 @@
-.homePage{
-  padding-bottom: 50rem;
+.homePage {
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+  background: var(--background-color);
 }
 
 .logout {
@@ -19,6 +23,17 @@
 /* Keep order tracking above the customer bottom navigation. */
 .homePage .active-order-floating-wrapper {
   bottom: 8rem;
+}
+
+.homePage > .container {
+  max-width: 124rem;
+}
+
+.homePage .topCategories,
+.homePage .popularFoodNearYou,
+.homePage .restaurantsNearYou,
+.homePage .promotionSlideCont {
+  max-width: 124rem;
 }
 
 .food-preference-transition-screen {
@@ -65,5 +80,35 @@
 @media (prefers-reduced-motion: reduce) {
   .food-preference-transition-spinner {
     animation-duration: 1.8s;
+  }
+}
+
+@media (max-width: 36rem) {
+  .homePage {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+
+  .homePage .active-order-floating-wrapper {
+    bottom: 7.6rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .homePage {
+    padding-bottom: 11rem;
+  }
+
+  .homePage .active-order-floating-wrapper {
+    bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 90rem) {
+  .homePage .topCategories,
+  .homePage .popularFoodNearYou,
+  .homePage .restaurantsNearYou,
+  .homePage .promotionSlideCont {
+    padding-right: 2.4rem;
+    padding-left: 2.4rem;
   }
 }

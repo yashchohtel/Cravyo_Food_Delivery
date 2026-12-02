@@ -28,6 +28,8 @@
     cursor: pointer;
 
     text-align: left;
+    min-width: 0;
+    flex: 1;
 }
 
 .locationTop {
@@ -58,7 +60,7 @@
 }
 
 .address {
-    width: 20rem;
+    width: min(32rem, 68vw);
 
     margin: 0.2rem 0 0 0.4rem;
 
@@ -517,6 +519,25 @@
 
 }
 
+@media (min-width: 64rem) {
+    .top-navbar {
+        padding: 1.2rem max(2rem, calc((100vw - 120rem) / 2));
+    }
+
+    .address {
+        width: min(48rem, 55vw);
+    }
+
+    .navbar-right {
+        gap: 1.6rem;
+    }
+
+    .icon-btn {
+        width: 4.4rem;
+        height: 4.4rem;
+    }
+}
+
 
 /* ==================================================
    SMALL PHONES
@@ -525,7 +546,7 @@
 @media (max-width: 380px) {
 
     .address {
-        width: 15rem;
+        width: min(21rem, calc(100vw - 14rem));
         font-size: 1.2rem;
     }
 

@@ -604,3 +604,120 @@
         min-height: 12rem;
     }
 } */
+
+/* Responsive restaurant owner overview and information cards */
+.myRestaurant,
+.restaurantOverview,
+.restaurantOverviewContent,
+.restaurantInfoGrid,
+.restaurantInfoCard,
+.businessHoursCard {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.restaurantOverview {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+}
+
+.restaurantOverviewContent h2,
+.restaurantDescription,
+.infoRow > strong,
+.overviewDetail strong {
+    overflow-wrap: anywhere;
+}
+
+.infoRow {
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+}
+
+.locationContent {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+}
+
+.businessHoursContent {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr);
+}
+
+@media (max-width: 75rem) {
+    .restaurantOverview {
+        grid-template-columns: minmax(22rem, 0.8fr) minmax(0, 1.2fr);
+        gap: 2rem;
+    }
+
+    .restaurantOverviewImage { height: 24rem; }
+    .restaurantOverviewDetails { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.4rem; }
+    .overviewDetail { padding: 0 1.2rem; }
+    .overviewDetail:nth-child(2) { border-right: 0; }
+    .overviewDetail:last-child { grid-column: 1 / -1; padding-left: 0; }
+    .restaurantInfoGrid { gap: 1.4rem; }
+    .restaurantInfoCard { padding: 1.5rem; }
+    .infoRow { grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr); gap: 1rem; }
+    .locationContent { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); gap: 1rem; }
+    .locationDetails .infoRow { grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr); }
+    .businessHoursContent { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .businessHoursImage { grid-column: 1 / -1; min-height: 14rem; }
+}
+
+@media (max-width: 56.25rem) {
+    .restaurantOverview { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .restaurantOverviewImage { height: clamp(20rem, 42vw, 30rem); }
+    .restaurantOverviewContent { padding: 0; }
+    .restaurantInfoGrid { grid-template-columns: minmax(0, 1fr); }
+    .locationContent { grid-template-columns: minmax(0, 1fr); }
+    .restaurantMapPreview { height: 24rem; }
+    .locationDetails .infoRow { grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); }
+    .businessHoursContent { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .businessHoursImage { grid-column: 1 / -1; }
+}
+
+@media (max-width: 40rem) {
+    .myRestaurant { padding-bottom: 2rem; }
+    .restaurantOverview { padding: 1.2rem; border-radius: 1.2rem; }
+    .restaurantOverviewImage { height: 21rem; border-radius: 1rem; }
+
+    .restaurantOverviewTop { align-items: flex-start; flex-direction: column; gap: 1.2rem; }
+    .restaurantStatus { padding: 0.7rem 1.1rem; font-size: 1.1rem; }
+    .restaurantActions { width: 100%; flex-wrap: wrap; gap: 0.8rem; }
+    .restaurantActions button { min-width: 0; min-height: 4.4rem; height: auto; flex: 1 1 15rem; padding: 0.8rem 1rem; font-size: 1.15rem; }
+    .restaurantOverviewContent h2 { margin-top: 1.2rem; font-size: 2.4rem; }
+    .restaurantDescription { font-size: 1.3rem; }
+
+    .restaurantOverviewDetails { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; margin-top: 1.8rem; }
+    .overviewDetail,
+    .overviewDetail:first-child,
+    .overviewDetail:last-child { grid-column: auto; padding: 0; border-right: 0; }
+    .overviewDetailIcon { width: 4.4rem; height: 4.4rem; }
+
+    .restaurantInfoGrid { gap: 1.2rem; margin-bottom: 1.2rem; }
+    .restaurantInfoCard,
+    .businessHoursCard { padding: 1.3rem; border-radius: 1.2rem; }
+    .infoCardTitle { gap: 0.9rem; }
+    .infoCardIcon { width: 4.2rem; height: 4.2rem; }
+    .infoCardTitle h3 { font-size: 1.55rem; }
+    .infoCardTitle p { font-size: 1.05rem; line-height: 1.4; }
+
+    .infoRow,
+    .locationDetails .infoRow { grid-template-columns: minmax(9rem, 0.8fr) minmax(0, 1.2fr); gap: 0.8rem; padding: 1rem 0; }
+    .infoRow > span { font-size: 1.1rem; }
+    .infoRow > strong { font-size: 1.15rem; }
+    .descriptionRow { min-height: auto; }
+
+    .restaurantMapPreview { height: 21rem; }
+    .restaurantMapPreview button { right: 0.8rem; bottom: 0.8rem; max-width: calc(100% - 1.6rem); padding: 0 0.9rem; font-size: 1rem; }
+
+    .businessHoursContent { grid-template-columns: minmax(0, 1fr); }
+    .timeCard { min-height: 8rem; padding: 1.2rem; }
+    .businessHoursImage { grid-column: auto; min-height: 12rem; }
+}
+
+@media (max-width: 22.5rem) {
+    .restaurantOverview { padding: 1rem; }
+    .restaurantOverviewImage { height: 18rem; }
+    .restaurantActions { flex-direction: column; }
+    .restaurantActions button { width: 100%; flex-basis: auto; }
+    .infoRow,
+    .locationDetails .infoRow { grid-template-columns: minmax(7.5rem, 0.75fr) minmax(0, 1.25fr); gap: 0.6rem; }
+    .infoRow > span { font-size: 1rem; }
+    .infoRow > strong { font-size: 1.05rem; }
+}

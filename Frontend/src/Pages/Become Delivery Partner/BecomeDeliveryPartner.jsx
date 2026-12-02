@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { LuBike, LuCarFront, LuMail, LuMapPin, LuPhone, LuUserRound } from "react-icons/lu";
+import { LuArrowLeft, LuBike, LuCarFront, LuMail, LuMapPin, LuPhone, LuUserRound } from "react-icons/lu";
 import { becomeDeliveryPartner } from "../../features/auth/authThunk";
 import "./BecomeDeliveryPartner.css";
 
@@ -40,6 +40,14 @@ const BecomeDeliveryPartner = () => {
         <main className="delivery-partner-join-page">
             <section className="delivery-partner-join-card">
                 <header className="delivery-partner-join-heading">
+                    <button
+                        type="button"
+                        className="delivery-partner-join-back"
+                        onClick={() => navigate(-1)}
+                        aria-label="Go back"
+                    >
+                        <LuArrowLeft aria-hidden="true" />
+                    </button>
                     <span className="delivery-partner-join-icon"><LuBike aria-hidden="true" /></span>
                     <p>JOIN CRAVYO</p>
                     <h1>Become a delivery partner</h1>

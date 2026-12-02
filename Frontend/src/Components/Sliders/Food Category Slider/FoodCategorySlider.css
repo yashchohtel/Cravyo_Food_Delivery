@@ -15,6 +15,7 @@
 
 .categorySwiper {
   width: 100%;
+  overflow: hidden;
 }
 
 /* Har slide ki width Swiper control karega */
@@ -116,6 +117,44 @@
   color: var(--primary-color);
   text-align: center;
   white-space: nowrap;
+}
+
+@media (max-width: 36rem) {
+  .topCategories {
+    margin-top: 1.6rem;
+  }
+
+  .topCategoriesTitle {
+    margin-bottom: 1rem;
+    font-size: 1.7rem;
+  }
+
+  .categoryImage,
+  .seeAllCategory .categoryIcon {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .categoryItem,
+  .seeAllCategory {
+    width: 6.8rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .topCategories {
+    margin-top: 2.8rem;
+  }
+
+  .topCategoriesTitle {
+    font-size: 1.9rem;
+  }
+
+  .categoryImage,
+  .seeAllCategory .categoryIcon {
+    width: 7.4rem;
+    height: 7.4rem;
+  }
 }
 
 
