@@ -44,6 +44,15 @@
     text-decoration: underline;
 }
 
+.popularFoodEmptyState {
+    margin: 0;
+    padding: 1.8rem 1.2rem;
+    border: 1px dashed var(--border-color, #dedede);
+    border-radius: 1rem;
+    color: var(--text-secondary, #777);
+    font-size: 1.3rem;
+}
+
 /* =========================
    SWIPER
 ========================= */

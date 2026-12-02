@@ -356,7 +356,7 @@ export const getPopularFoodNearYou = async (req, res, next) => {
 
     try {
 
-        const { city } = req.query;
+        const { city, category } = req.query;
         const foodPreference = req.query.foodPreference === "veg" ? "veg" : "all";
 
         // Check user city
@@ -388,6 +388,11 @@ export const getPopularFoodNearYou = async (req, res, next) => {
 
         if (foodPreference === "veg") {
             foodQuery.isVeg = true;
+        }
+
+        if (typeof category === "string" && category.trim()) {
+            const escapedCategory = category.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            foodQuery.category = { $regex: `^${escapedCategory}$`, $options: "i" };
         }
 
         const foodItems = await FoodItem.find(foodQuery)

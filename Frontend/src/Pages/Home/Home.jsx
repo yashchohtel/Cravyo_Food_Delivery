@@ -98,11 +98,15 @@ const Home = () => {
   const {
     showAllCategories,      // show/hide all categories
     setShowAllCategories,   // update show/hide all categories state
+    allCategories,
     selectedCategory,       // selected category id
     hiddenCategoryItem,     // selected hidden category
     swiperRef,              // Swiper reference
     handleCategoryClick     // handle category selection
   } = useFoodCategories();
+  const selectedCategoryName = selectedCategory === "all"
+    ? ""
+    : allCategories.find((category) => category.id === selectedCategory)?.name || "";
 
   const [isFoodPreferenceLoading, setIsFoodPreferenceLoading] = useState(false);
   const [foodPreferenceLoadingTarget, setFoodPreferenceLoadingTarget] = useState("all");
@@ -121,19 +125,23 @@ const Home = () => {
     if (!location) return Promise.reject(new Error("Your delivery location is not available yet."));
 
     const restaurantKey = `${location.city}|${location.latitude}|${location.longitude}|${preference}`;
-    const foodKey = `${location.city}|${preference}`;
+    const foodKey = `${location.city}|${preference}|${selectedCategory}`;
     restaurantRequestRef.current = restaurantKey;
     popularFoodRequestRef.current = foodKey;
 
     return Promise.allSettled([
       dispatch(getNearbyRestaurants({ ...location, foodPreference: preference })).unwrap(),
-      dispatch(getPopularFoodNearYou({ city: location.city, foodPreference: preference })).unwrap(),
+      dispatch(getPopularFoodNearYou({
+        city: location.city,
+        foodPreference: preference,
+        ...(selectedCategoryName ? { category: selectedCategoryName } : {}),
+      })).unwrap(),
     ]).then((results) => {
       const failedRequest = results.find((result) => result.status === "rejected");
       if (failedRequest) throw failedRequest.reason;
       return results.map((result) => result.value);
     });
-  }, [dispatch, getLocationRequestData]);
+  }, [dispatch, getLocationRequestData, selectedCategory, selectedCategoryName]);
 
   const handleApplyFoodPreference = useCallback(async (preference) => {
     setFoodPreferenceError("");
@@ -220,11 +228,15 @@ const Home = () => {
 
     const city = userCurrentLocation?.city;
     if (!city) return;
-    const key = `${city}|${userFoodPreference}`;
+    const key = `${city}|${userFoodPreference}|${selectedCategory}`;
     if (popularFoodRequestRef.current === key) return;
     popularFoodRequestRef.current = key;
-    dispatch(getPopularFoodNearYou({ city, foodPreference: userFoodPreference }));
-  }, [userCurrentLocation, userFoodPreference, dispatch]);
+    dispatch(getPopularFoodNearYou({
+      city,
+      foodPreference: userFoodPreference,
+      ...(selectedCategoryName ? { category: selectedCategoryName } : {}),
+    }));
+  }, [userCurrentLocation, userFoodPreference, selectedCategory, selectedCategoryName, dispatch]);
 
   // dispatch get my orders
   useEffect(() => {
@@ -310,7 +322,11 @@ const Home = () => {
         )}
 
         {/* pupular food near you */}
-        <PopularFoodNearYou onAddFood={setFoodForCart} />
+        <PopularFoodNearYou
+          onAddFood={setFoodForCart}
+          categoryName={selectedCategoryName}
+          onClearCategory={() => handleCategoryClick("all")}
+        />
 
         {cartActions.isAddToCartOpen && (
           <AddToCartBottomSheet

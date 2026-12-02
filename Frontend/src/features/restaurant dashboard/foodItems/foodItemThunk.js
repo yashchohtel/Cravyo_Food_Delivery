@@ -87,11 +87,12 @@ export const getPopularFoodNearYou = createAsyncThunk("foodItem/getPopularFoodNe
 
     try {
 
-        const { city, foodPreference = "all" } = typeof params === "string"
+        const { city, foodPreference = "all", category } = typeof params === "string"
             ? { city: params }
             : params;
 
-        const { data } = await api.get(`/api/foodItem/getPopularFoodNearYou?city=${encodeURIComponent(city)}&foodPreference=${foodPreference}`);
+        const categoryQuery = category ? `&category=${encodeURIComponent(category)}` : "";
+        const { data } = await api.get(`/api/foodItem/getPopularFoodNearYou?city=${encodeURIComponent(city)}&foodPreference=${foodPreference}${categoryQuery}`);
 
         return data;
 

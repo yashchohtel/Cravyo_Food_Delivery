@@ -12,7 +12,7 @@ import FoodCardSkeleton from "../../Skeletons/Food Card Skeleton/FoodCardSkeleto
 import { useSelector } from "react-redux";
 
 
-const PopularFoodNearYou = ({ onAddFood }) => {
+const PopularFoodNearYou = ({ onAddFood, categoryName = "", onClearCategory }) => {
 
     const navigate = useNavigate();
 
@@ -30,21 +30,21 @@ const PopularFoodNearYou = ({ onAddFood }) => {
             <div className="popularFoodNearYouHeader">
 
                 <h2>
-                    Popular Food Near You
+                    {categoryName ? `${categoryName} near you` : "Popular Food Near You"}
                 </h2>
 
                 <button
                     className="popularFoodSeeAll"
-                    onClick={() => navigate("/popular-food")}
+                    onClick={categoryName ? onClearCategory : () => navigate("/popular-food")}
                 >
-                    See All
+                    {categoryName ? "Clear" : "See All"}
                 </button>
 
             </div>
 
 
             {/* Food Slider */}
-            <Swiper
+            {popularFoodLoading ? <Swiper
                 modules={[FreeMode]}
                 freeMode={true}
                 grabCursor={true}
@@ -92,7 +92,7 @@ const PopularFoodNearYou = ({ onAddFood }) => {
                 }}
             >
 
-                {popularFoodLoading ? (
+                {
 
                     Array.from({ length: 8 }).map((_, index) => (
 
@@ -104,9 +104,25 @@ const PopularFoodNearYou = ({ onAddFood }) => {
 
                     ))
 
-                ) : (
+                }
 
-                    popularFood?.slice(0, 10).map((food) => (
+            </Swiper> : popularFood?.length ? <Swiper
+                modules={[FreeMode]}
+                freeMode={true}
+                grabCursor={true}
+                spaceBetween={10}
+                slidesPerView={3.2}
+                className="popularFoodSlider"
+                breakpoints={{
+                    0: { slidesPerView: 2.5, spaceBetween: 9 },
+                    400: { slidesPerView: 2.8, spaceBetween: 10 },
+                    480: { slidesPerView: 2.9, spaceBetween: 10 },
+                    768: { slidesPerView: 4.2, spaceBetween: 12 },
+                    1024: { slidesPerView: 5, spaceBetween: 14 },
+                    1280: { slidesPerView: 5.5, spaceBetween: 16 }
+                }}
+            >
+                {popularFood.slice(0, 10).map((food) => (
 
                         <SwiperSlide key={food._id}>
 
@@ -117,11 +133,12 @@ const PopularFoodNearYou = ({ onAddFood }) => {
 
                         </SwiperSlide>
 
-                    ))
-
-                )}
-
-            </Swiper>
+                    ))}
+            </Swiper> : (
+                <p className="popularFoodEmptyState">
+                    {categoryName ? `No ${categoryName.toLowerCase()} dishes found near you.` : "No popular food found near you yet."}
+                </p>
+            )}
 
         </section>
 
