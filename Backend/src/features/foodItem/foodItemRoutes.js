@@ -3,7 +3,7 @@ import catchAsyncError from "../../middleware/catchAsyncError.js";
 import { isUserAuth } from "../../middleware/auth.js";
 import { authorizeRole } from "../../middleware/authorizeRole.js";
 import { upload } from "../../middleware/multer.js";
-import { addFoodItemReview, createFoodItem, deleteFoodItem, deleteFoodItemReview, getAllFoodItems, getFoodItem, getFoodItemReviews, getPopularFoodNearYou, updateFoodItem } from "./foodItemController.js";
+import { addFoodItemReview, createFoodItem, deleteFoodItem, deleteFoodItemReview, getAllFoodItems, getFoodItem, getFoodItemReviews, getPopularFoodNearYou, getTopRatedFoodNearYou, updateFoodItem } from "./foodItemController.js";
 
 // Creating an instance of Express Router
 const foodItemRouter = express.Router();
@@ -36,5 +36,8 @@ foodItemRouter.delete("/deleteReview/:id/:reviewId", isUserAuth, catchAsyncError
 
 // Get Popular Food Near You [GET] - "http://localhost:5000/api/foodItem/getPopularFoodNearYou"
 foodItemRouter.get("/getPopularFoodNearYou", isUserAuth, catchAsyncError(getPopularFoodNearYou));
+
+// Get top-rated dishes in pages for the Home feed.
+foodItemRouter.get("/getTopRatedFoodNearYou", isUserAuth, catchAsyncError(getTopRatedFoodNearYou));
 
 export default foodItemRouter; // export food item router

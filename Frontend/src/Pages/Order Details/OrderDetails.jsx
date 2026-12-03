@@ -1,14 +1,21 @@
-import { FiArrowLeft, FiCheck, FiCheckCircle, FiClock, FiMapPin, FiPackage, FiPhoneCall, FiTruck, FiUser, FiXCircle } from "react-icons/fi";
+import { FiArrowLeft, FiCheck, FiCheckCircle, FiClock, FiMapPin, FiPackage, FiPhoneCall, FiStar, FiTruck, FiUser, FiX, FiXCircle } from "react-icons/fi";
 import "./OrderDetails.css";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getMyOrders } from "../../features/order/orderThunk";
+import { addFoodItemReview } from "../../features/restaurant dashboard/foodItems/foodItemThunk";
 import DeliveryTrackingMap from "../../Components/Ui/Delivery Tracking Map/DeliveryTrackingMap";
+import { toast } from "react-hot-toast";
 
 const OrderDetails = () => {
 
     const [failedDeliveryBoyImage, setFailedDeliveryBoyImage] = useState("");
+    const [isRatingOpen, setIsRatingOpen] = useState(false);
+    const [selectedRating, setSelectedRating] = useState(0);
+    const [reviewComment, setReviewComment] = useState("");
+    const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+    const [hasSubmittedRating, setHasSubmittedRating] = useState(false);
 
     const navigate = useNavigate();
     const { state } = useLocation();
@@ -37,6 +44,41 @@ const OrderDetails = () => {
     if (!order) {
         return <p>Order not found.</p>;
     }
+
+    const orderFoodIds = [...new Set((order.items || [])
+        .map((item) => item.foodId?._id || item.foodId)
+        .filter(Boolean)
+        .map(String))];
+
+    const submitOrderReview = async (event) => {
+        event.preventDefault();
+        if (!selectedRating) {
+            toast.error("Please choose a rating first");
+            return;
+        }
+        if (orderFoodIds.length === 0) {
+            toast.error("Food items could not be found for this order");
+            return;
+        }
+
+        setIsSubmittingRating(true);
+        const results = await Promise.allSettled(orderFoodIds.map((id) =>
+            dispatch(addFoodItemReview({ id, rating: selectedRating, comment: reviewComment.trim() })).unwrap()
+        ));
+        const succeeded = results.filter((result) => result.status === "fulfilled").length;
+        const failed = results.length - succeeded;
+
+        setIsSubmittingRating(false);
+        if (failed === 0) {
+            setHasSubmittedRating(true);
+            setIsRatingOpen(false);
+            toast.success(`Review added to ${succeeded} ${succeeded === 1 ? "food item" : "food items"}`);
+        } else if (succeeded > 0) {
+            toast.error(`Review added to ${succeeded} item(s); ${failed} could not be updated. Try again to update the remaining items.`);
+        } else {
+            toast.error(typeof results[0]?.reason === "string" ? results[0].reason : "Could not submit your review");
+        }
+    };
 
     console.log(order);
 
@@ -214,8 +256,10 @@ const OrderDetails = () => {
                 <button
                     type="button"
                     className="order-details-rate-button"
+                    onClick={() => setIsRatingOpen(true)}
+                    disabled={hasSubmittedRating || orderFoodIds.length === 0}
                 >
-                    Rate
+                    {hasSubmittedRating ? "Rated" : "Rate"}
                 </button>
 
             </section>
@@ -518,6 +562,55 @@ const OrderDetails = () => {
 
                 </section>
 
+            )}
+
+            {isRatingOpen && (
+                <div className="order-rating-overlay" onMouseDown={(event) => {
+                    if (event.target === event.currentTarget && !isSubmittingRating) setIsRatingOpen(false);
+                }}>
+                    <form className="order-rating-dialog" role="dialog" aria-modal="true" aria-labelledby="order-rating-title" onSubmit={submitOrderReview}>
+                        <header className="order-rating-header">
+                            <div>
+                                <span>RATE YOUR FOOD</span>
+                                <h2 id="order-rating-title">How was your order?</h2>
+                            </div>
+                            <button type="button" aria-label="Close rating dialog" onClick={() => setIsRatingOpen(false)} disabled={isSubmittingRating}><FiX /></button>
+                        </header>
+
+                        <p className="order-rating-hint">Your rating and review will be added to every food item in this order ({orderFoodIds.length}).</p>
+
+                        <div className="order-rating-stars" role="radiogroup" aria-label="Food rating">
+                            {[1, 2, 3, 4, 5].map((value) => (
+                                <button
+                                    type="button"
+                                    key={value}
+                                    role="radio"
+                                    aria-checked={selectedRating === value}
+                                    aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                                    className={value <= selectedRating ? "selected" : ""}
+                                    onClick={() => setSelectedRating(value)}
+                                    disabled={isSubmittingRating}
+                                ><FiStar /></button>
+                            ))}
+                        </div>
+
+                        <label className="order-rating-comment-label" htmlFor="order-rating-comment">Write a review <span>(optional)</span></label>
+                        <textarea
+                            id="order-rating-comment"
+                            value={reviewComment}
+                            onChange={(event) => setReviewComment(event.target.value)}
+                            maxLength={500}
+                            placeholder="Tell us what you liked about the food..."
+                            rows={4}
+                            disabled={isSubmittingRating}
+                        />
+                        <span className="order-rating-character-count">{reviewComment.length}/500</span>
+
+                        <button className="order-rating-submit" type="submit" disabled={isSubmittingRating || !selectedRating}>
+                            {isSubmittingRating ? "Submitting review…" : "Submit Review"}
+                        </button>
+                    </form>
+                </div>
             )}
 
         </main>

@@ -278,11 +278,20 @@ export const addFoodItemReview = async (req, res, next) => {
         return next(new ErrorHandler("Rating must be between 1 and 5", 400));
     }
 
-    foodItem.reviews.push({
-        user: req.user._id,
-        rating,
-        comment: req.body.comment || ""
-    });
+    const existingReview = foodItem.reviews.find(
+        (review) => review.user.toString() === req.user._id.toString()
+    );
+
+    if (existingReview) {
+        existingReview.rating = rating;
+        existingReview.comment = req.body.comment || "";
+    } else {
+        foodItem.reviews.push({
+            user: req.user._id,
+            rating,
+            comment: req.body.comment || ""
+        });
+    }
 
     const totalRating = foodItem.reviews.reduce((sum, review) => sum + review.rating, 0);
 
@@ -410,5 +419,68 @@ export const getPopularFoodNearYou = async (req, res, next) => {
 
         return next(new ErrorHandler("Failed to fetch popular food", 500));
 
+    }
+};
+
+// Get top-rated food near the user's city in pages for the Home feed.
+export const getTopRatedFoodNearYou = async (req, res, next) => {
+
+    try {
+
+        const { city, category } = req.query;
+        const foodPreference = req.query.foodPreference === "veg" ? "veg" : "all";
+        const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+        const pageSize = Math.min(12, Math.max(1, Number.parseInt(req.query.limit, 10) || 6));
+
+        if (!city) {
+            return next(new ErrorHandler("User city is required", 400));
+        }
+
+        const shopQuery = {
+            "address.city": { $regex: `^${city}$`, $options: "i" }
+        };
+
+        if (foodPreference === "veg") {
+            shopQuery.foodType = "pureVeg";
+        }
+
+        const shops = await Shop.find(shopQuery).select("_id");
+        const foodQuery = {
+            shop: { $in: shops.map((shop) => shop._id) },
+            isAvailable: true,
+            rating: { $gte: 4 },
+            totalReviews: { $gte: 1 }
+        };
+
+        if (foodPreference === "veg") {
+            foodQuery.isVeg = true;
+        }
+
+        if (typeof category === "string" && category.trim()) {
+            const escapedCategory = category.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            foodQuery.category = { $regex: `^${escapedCategory}$`, $options: "i" };
+        }
+
+        const [foodItems, totalCount] = await Promise.all([
+            FoodItem.find(foodQuery)
+                .populate("shop", "name image address deliveryTime")
+                .sort({ rating: -1, totalReviews: -1, _id: 1 })
+                .skip((page - 1) * pageSize)
+                .limit(pageSize),
+            FoodItem.countDocuments(foodQuery)
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            message: "Top-rated food fetched successfully",
+            foodItems,
+            page,
+            pageSize,
+            totalCount,
+            hasMore: page * pageSize < totalCount
+        });
+
+    } catch (error) {
+        return next(new ErrorHandler("Failed to fetch top-rated food", 500));
     }
 };

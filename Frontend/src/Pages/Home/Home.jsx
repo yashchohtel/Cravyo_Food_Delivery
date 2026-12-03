@@ -20,6 +20,7 @@ import { getFoodCategories } from '../../features/platform/topFoodCategories/top
 import HomeBannerSkeleton from '../../Components/Skeletons/Home Banner Skeleton/HomeBannerSkeleton.jsx';
 import FoodCategorySkeleton from '../../Components/Skeletons/Food Category Skeleton/FoodCategorySkeleton.jsx';
 import RestaurantsNearYou from '../../Components/Ui/Restaurants Near You/RestaurantsNearYou.jsx';
+import TopRatedFoodNearYou from '../../Components/Ui/Top Rated Food Near You/TopRatedFoodNearYou.jsx';
 import { getNearbyRestaurants } from '../../features/restaurant dashboard/restaurant/restaurantThunk.js';
 import PopularFoodNearYou from '../../Components/Ui/Popular Food Near You/PopularFoodNearYou.jsx';
 import { getPopularFoodNearYou } from '../../features/restaurant dashboard/foodItems/foodItemThunk.js';
@@ -340,6 +341,14 @@ const Home = () => {
 
         {/* restaurent near you  */}
         <RestaurantsNearYou />
+
+        {/* top-rated food feed */}
+        <TopRatedFoodNearYou
+          city={userCurrentLocation?.city}
+          foodPreference={userFoodPreference}
+          categoryName={selectedCategoryName}
+          onAddFood={setFoodForCart}
+        />
 
         {/* active order floatins bar */}
         <ActiveOrderFloatingBar />

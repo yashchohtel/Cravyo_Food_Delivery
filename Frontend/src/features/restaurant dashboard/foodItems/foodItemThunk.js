@@ -44,6 +44,16 @@ export const getFoodItemById = createAsyncThunk("foodItem/getFoodItemById", asyn
     }
 });
 
+// Add or update the logged-in user's review for one food item.
+export const addFoodItemReview = createAsyncThunk("foodItem/addFoodItemReview", async ({ id, rating, comment }, { rejectWithValue }) => {
+    try {
+        const { data } = await api.post(`/api/foodItem/addReview/${id}`, { rating, comment });
+        return data;
+    } catch (error) {
+        return rejectWithValue(error.response?.data?.message || "Food review could not be submitted");
+    }
+});
+
 // update food item
 export const updateFoodItem = createAsyncThunk("foodItem/updateFoodItem", async ({ id, formData }, { rejectWithValue }) => {
 
@@ -102,6 +112,27 @@ export const getPopularFoodNearYou = createAsyncThunk("foodItem/getPopularFoodNe
             error.response?.data?.message ||
             "Popular food fetch failed"
         );
+    }
+
+});
+
+// Fetch one page of high-rated dishes for the vertical Home feed.
+export const getTopRatedFoodNearYou = createAsyncThunk("foodItem/getTopRatedFoodNearYou", async (params, { rejectWithValue }) => {
+
+    try {
+        const { city, foodPreference = "all", category, page = 1, limit = 6 } = params;
+        const query = new URLSearchParams({
+            city,
+            foodPreference,
+            page: String(page),
+            limit: String(limit)
+        });
+        if (category) query.set("category", category);
+
+        const { data } = await api.get(`/api/foodItem/getTopRatedFoodNearYou?${query.toString()}`);
+        return data;
+    } catch (error) {
+        return rejectWithValue(error.response?.data?.message || "Top-rated food fetch failed");
     }
 
 });
