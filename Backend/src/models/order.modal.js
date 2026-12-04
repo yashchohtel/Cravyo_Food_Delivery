@@ -173,6 +173,25 @@ const orderSchema = new mongoose.Schema({
         required: true
     },
 
+    // Online payment tracking. COD orders do not require payment confirmation.
+    paymentStatus: {
+        type: String,
+        enum: ["not_required", "pending", "paid", "failed", "refunded"],
+        default: "not_required"
+    },
+
+    // Razorpay order ID for online payments
+    razorpayOrderId: {
+        type: String,
+        default: null
+    },
+
+    // Razorpay payment ID for online payments
+    razorpayPaymentId: {
+        type: String,
+        default: null
+    },
+
     // Current order status
     status: {
         type: String,

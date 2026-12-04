@@ -1,8 +1,27 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import Razorpay from "razorpay";
 import FoodItem from "../../models/food.item.model.js";
 import Order from "../../models/order.modal.js";
 import Shop from "../../models/shop.model.js";
 import ErrorHandler from "../../utils/errorHandler.js";
 import { createDeliveryAssignment } from "../../utils/utilityFunctions.js";
+
+const getRazorpayClient = () => {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (!keyId || !keySecret) {
+        throw new Error("Razorpay credentials are not configured");
+    }
+
+    return new Razorpay({ key_id: keyId, key_secret: keySecret });
+};
+
+const incrementFoodOrderCounts = async (items) => {
+    for (const item of items) {
+        await FoodItem.findByIdAndUpdate(item.foodId, { $inc: { totalOrders: item.quantity } });
+    }
+};
 
 // Create Order
 export const createOrder = async (req, res, next) => {
@@ -32,8 +51,17 @@ export const createOrder = async (req, res, next) => {
     }
 
     // Check payment method
-    if (paymentMethod !== "COD") {
-        return next(new ErrorHandler("Only COD payment is available", 400));
+    if (!["COD", "ONLINE"].includes(paymentMethod)) {
+        return next(new ErrorHandler("Choose a valid payment method", 400));
+    }
+
+    let razorpay;
+    if (paymentMethod === "ONLINE") {
+        try {
+            razorpay = getRazorpayClient();
+        } catch {
+            return next(new ErrorHandler("Online payment is not configured yet", 503));
+        }
     }
 
     // Find restaurant
@@ -122,10 +150,31 @@ export const createOrder = async (req, res, next) => {
             totalAmount
         },
 
-        paymentMethod: "COD",
+        paymentMethod,
+        paymentStatus: paymentMethod === "ONLINE" ? "pending" : "not_required",
 
         status: "pending"
     });
+
+    let razorpayOrder = null;
+    if (paymentMethod === "ONLINE") {
+        try {
+            razorpayOrder = await razorpay.orders.create({
+                amount: Math.round(totalAmount * 100),
+                currency: "INR",
+                receipt: order._id.toString(),
+                notes: {
+                    localOrderId: order._id.toString(),
+                    userId: req.user._id.toString()
+                }
+            });
+            order.razorpayOrderId = razorpayOrder.id;
+            await order.save();
+        } catch {
+            await Order.deleteOne({ _id: order._id, user: req.user._id, paymentStatus: "pending" });
+            return next(new ErrorHandler("Could not start online payment. Please try again.", 502));
+        }
+    }
 
     await order.populate({
         path: "restaurant.restaurantId",
@@ -136,22 +185,116 @@ export const createOrder = async (req, res, next) => {
         }
     });
 
-    // Update total orders for each food item
-    for (const item of orderItems) {
-
-        await FoodItem.findByIdAndUpdate(
-            item.foodId,
-            { $inc: { totalOrders: item.quantity } }
-        );
-
-    }
+    // Count COD orders now; online orders are counted only after payment is confirmed.
+    if (paymentMethod === "COD") await incrementFoodOrderCounts(orderItems);
 
     res.status(201).json({
         success: true,
-        message: "Order placed successfully",
-        order
+        message: paymentMethod === "ONLINE" ? "Payment order created" : "Order placed successfully",
+        order,
+        ...(razorpayOrder ? {
+            razorpay: {
+                keyId: process.env.RAZORPAY_KEY_ID,
+                orderId: razorpayOrder.id,
+                amount: razorpayOrder.amount,
+                currency: razorpayOrder.currency
+            }
+        } : {})
     });
 
+};
+
+// Verify Razorpay Checkout response and confirm the local order only after capture.
+export const verifyOrderPayment = async (req, res, next) => {
+    const { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+    if (!orderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return next(new ErrorHandler("Payment verification details are incomplete", 400));
+    }
+
+    const order = await Order.findOne({ _id: orderId, user: req.user._id });
+    if (!order) return next(new ErrorHandler("Order not found", 404));
+    if (order.paymentMethod !== "ONLINE" || !order.razorpayOrderId) {
+        return next(new ErrorHandler("This order is not an online payment order", 400));
+    }
+
+    if (order.paymentStatus === "paid") {
+        if (order.razorpayPaymentId === razorpay_payment_id && order.razorpayOrderId === razorpay_order_id) {
+            return res.status(200).json({ success: true, message: "Payment already verified", order });
+        }
+        return next(new ErrorHandler("This order has already been paid", 409));
+    }
+
+    if (order.paymentStatus !== "pending" || order.razorpayOrderId !== razorpay_order_id) {
+        return next(new ErrorHandler("Payment does not match this order", 400));
+    }
+
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) return next(new ErrorHandler("Online payment is not configured yet", 503));
+
+    const expectedSignature = createHmac("sha256", keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest();
+    const receivedSignature = /^[a-f\d]{128}$/i.test(razorpay_signature)
+        ? Buffer.from(razorpay_signature, "hex")
+        : Buffer.alloc(0);
+
+    if (receivedSignature.length !== expectedSignature.length || !timingSafeEqual(receivedSignature, expectedSignature)) {
+        return next(new ErrorHandler("Payment signature verification failed", 400));
+    }
+
+    let razorpay;
+    let payment;
+    try {
+        razorpay = getRazorpayClient();
+        payment = await razorpay.payments.fetch(razorpay_payment_id);
+
+        const expectedAmount = Math.round(order.pricing.totalAmount * 100);
+        if (
+            payment.order_id !== order.razorpayOrderId ||
+            payment.amount !== expectedAmount ||
+            payment.currency !== "INR"
+        ) {
+            return next(new ErrorHandler("Payment details do not match this order", 400));
+        }
+
+        if (payment.status === "authorized") {
+            await razorpay.payments.capture(
+                razorpay_payment_id,
+                expectedAmount,
+                "INR"
+            );
+            payment = await razorpay.payments.fetch(razorpay_payment_id);
+        }
+    } catch {
+        return next(new ErrorHandler("Could not verify payment with Razorpay. Please retry.", 502));
+    }
+
+    if (payment.status !== "captured") {
+        return next(new ErrorHandler("Payment has not been captured", 409));
+    }
+
+    const paidOrder = await Order.findOneAndUpdate(
+        { _id: order._id, user: req.user._id, paymentStatus: "pending", razorpayOrderId: razorpay_order_id },
+        { $set: { paymentStatus: "paid", razorpayPaymentId: razorpay_payment_id } },
+        { new: true }
+    );
+
+    if (!paidOrder) {
+        const latestOrder = await Order.findOne({ _id: order._id, user: req.user._id });
+        if (latestOrder?.paymentStatus === "paid" && latestOrder.razorpayPaymentId === razorpay_payment_id) {
+            return res.status(200).json({ success: true, message: "Payment already verified", order: latestOrder });
+        }
+        return next(new ErrorHandler("Could not confirm this payment. Please retry.", 409));
+    }
+
+    await incrementFoodOrderCounts(paidOrder.items);
+
+    return res.status(200).json({
+        success: true,
+        message: "Payment verified and order confirmed",
+        order: paidOrder
+    });
 };
 
 // Get logged-in user's orders
@@ -195,7 +338,11 @@ export const getRestaurantOrders = async (req, res, next) => {
     }
 
     const orders = await Order.find({
-        "restaurant.restaurantId": restaurant._id
+        "restaurant.restaurantId": restaurant._id,
+        $or: [
+            { paymentMethod: "COD" },
+            { paymentMethod: "ONLINE", paymentStatus: "paid" }
+        ]
     })
         .populate("user", "fullName email mobileNumber")
         .sort({ createdAt: -1 });
@@ -248,6 +395,10 @@ export const updateOrderStatus = async (req, res, next) => {
     // If the order is not found, return an error
     if (!order) {
         return next(new ErrorHandler("Order not found", 404));
+    }
+
+    if (order.paymentMethod === "ONLINE" && order.paymentStatus !== "paid") {
+        return next(new ErrorHandler("Order cannot be processed before online payment is confirmed", 409));
     }
 
     // Update the order status

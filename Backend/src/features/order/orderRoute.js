@@ -1,7 +1,7 @@
 import express from "express";
 import { isUserAuth } from "../../middleware/auth.js";
 import catchAsyncError from "../../middleware/catchAsyncError.js";
-import { createOrder, getMyOrders, getRestaurantOrders, updateOrderStatus } from "./orderController.js";
+import { createOrder, getMyOrders, getRestaurantOrders, updateOrderStatus, verifyOrderPayment } from "./orderController.js";
 import { authorizeRole } from "../../middleware/authorizeRole.js";
 
 // Creating an instance of Express Router
@@ -9,6 +9,9 @@ const orderRouter = express.Router();
 
 // Create Order [POST] - "http://localhost:5001/api/order/createOrder"
 orderRouter.post("/createOrder", isUserAuth, catchAsyncError(createOrder));
+
+// Verify a Razorpay Checkout payment before treating the order as paid.
+orderRouter.post("/verifyPayment", isUserAuth, catchAsyncError(verifyOrderPayment));
 
 // Get My Orders [GET] - "http://localhost:5001/api/order/myOrders"
 orderRouter.get("/myOrders", isUserAuth, catchAsyncError(getMyOrders));
