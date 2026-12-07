@@ -1,6 +1,8 @@
 // Importing required modules
 import express from "express"; // Express framework for building APIs
 import dotenv from "dotenv"; // Import dotenv for environment variables
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import cookieParser from "cookie-parser"; // Import cookie-parser middleware
 import cors from "cors"; // Middleware to enable CORS (Cross-Origin Resource Sharing)
 import connectDB from "./config/dataBase.js"; // Import the function to connect to MongoDB
@@ -15,8 +17,11 @@ import deliveryAssignmentRouter from "./features/delivery Assignment/deliveryAss
 
 // -------------------- CONFIGURATION -------------------- //
 
-// Load environment variables
-dotenv.config();
+// Load this Backend folder's .env regardless of the shell's current directory.
+dotenv.config({
+    path: resolve(dirname(fileURLToPath(import.meta.url)), "../.env"),
+    override: process.env.NODE_ENV !== "production"
+});
 
 // Initialize the Express app
 const app = express();

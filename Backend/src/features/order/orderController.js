@@ -235,7 +235,7 @@ export const verifyOrderPayment = async (req, res, next) => {
     const expectedSignature = createHmac("sha256", keySecret)
         .update(`${razorpay_order_id}|${razorpay_payment_id}`)
         .digest();
-    const receivedSignature = /^[a-f\d]{128}$/i.test(razorpay_signature)
+    const receivedSignature = /^[a-f\d]{64}$/i.test(razorpay_signature)
         ? Buffer.from(razorpay_signature, "hex")
         : Buffer.alloc(0);
 
@@ -301,7 +301,13 @@ export const verifyOrderPayment = async (req, res, next) => {
 export const getMyOrders = async (req, res, next) => {
 
     // Fetch orders for the logged-in user
-    const orders = await Order.find({ user: req.user._id })
+    const orders = await Order.find({
+        user: req.user._id,
+        $or: [
+            { paymentMethod: "COD" },
+            { paymentMethod: "ONLINE", paymentStatus: "paid" }
+        ]
+    })
         .populate({
             path: "restaurant.restaurantId",
             select: "name image owner address.latitude address.longitude",

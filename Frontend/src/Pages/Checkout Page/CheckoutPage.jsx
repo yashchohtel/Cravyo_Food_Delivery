@@ -45,6 +45,9 @@ const CheckoutPage = () => {
 
         paymentMethod,
         setPaymentMethod,
+        pendingPaymentVerification,
+        isCheckoutProcessing,
+        discardPendingTestPayment,
 
         placeOrder
 
@@ -248,6 +251,7 @@ const CheckoutPage = () => {
                                 : ""
                                 }`}
                             onClick={() => setPaymentMethod("COD")}
+                            disabled={isCheckoutProcessing || Boolean(pendingPaymentVerification)}
                         >
 
                             <div className="checkoutPage__paymentIcon">
@@ -281,6 +285,7 @@ const CheckoutPage = () => {
                                 : ""
                                 }`}
                             onClick={() => setPaymentMethod("ONLINE")}
+                            disabled={isCheckoutProcessing || Boolean(pendingPaymentVerification)}
                         >
 
                             <div className="checkoutPage__paymentIcon">
@@ -481,23 +486,36 @@ const CheckoutPage = () => {
 
                     </div>
 
-                    <button
-                        className="checkoutPage__placeOrderButton"
-                        onClick={placeOrder}
-                        disabled={orderLoading}
-                    >
-                        {orderLoading ? (
-                            <ButtonLoader />
-                        ) : (
-                            <>
-                                {paymentMethod === "COD"
-                                    ? "Place Order"
-                                    : "Pay & Place Order"
-                                }
-                                <IoChevronForward />
-                            </>
+                    <div className="checkoutPage__bottomActions">
+                        <button
+                            className="checkoutPage__placeOrderButton"
+                            onClick={placeOrder}
+                            disabled={orderLoading || isCheckoutProcessing}
+                        >
+                            {orderLoading || isCheckoutProcessing ? (
+                                <ButtonLoader />
+                            ) : (
+                                <>
+                                    {pendingPaymentVerification
+                                        ? "Retry Payment Verification"
+                                        : paymentMethod === "COD"
+                                            ? "Place Order"
+                                            : "Pay & Place Order"}
+                                    <IoChevronForward />
+                                </>
+                            )}
+                        </button>
+                        {import.meta.env.DEV && pendingPaymentVerification && (
+                            <button
+                                type="button"
+                                className="checkoutPage__freshTestPaymentButton"
+                                onClick={discardPendingTestPayment}
+                                disabled={isCheckoutProcessing}
+                            >
+                                Start fresh test payment
+                            </button>
                         )}
-                    </button>
+                    </div>
 
                 </div>
 

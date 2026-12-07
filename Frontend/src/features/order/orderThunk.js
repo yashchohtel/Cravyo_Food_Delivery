@@ -22,6 +22,16 @@ export const createOrder = createAsyncThunk("order/createOrder", async (orderDat
 
 });
 
+// Confirm a Razorpay Checkout response with the backend.
+export const verifyOrderPayment = createAsyncThunk("order/verifyOrderPayment", async (paymentData, { rejectWithValue }) => {
+    try {
+        const { data } = await api.post("/api/order/verifyPayment", paymentData);
+        return data;
+    } catch (error) {
+        return rejectWithValue(error.response?.data?.message || "Payment verification failed");
+    }
+});
+
 // Thunk to get logged-in user's orders
 export const getMyOrders = createAsyncThunk("order/getMyOrders", async (_, { rejectWithValue }) => {
 

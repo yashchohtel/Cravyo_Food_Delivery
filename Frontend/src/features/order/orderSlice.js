@@ -1,11 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { createOrder, getMyOrders, getRestaurantOrders, updateOrderStatus } from "./orderThunk";
+import { createOrder, getMyOrders, getRestaurantOrders, updateOrderStatus, verifyOrderPayment } from "./orderThunk";
 
 const initialState = {
     order: null,
     orders: [],
     restaurantOrders: [],
     loading: false,
+    paymentVerificationLoading: false,
     ordersLoading: false,
     restaurantOrdersLoading: false,
     updateOrderStatusLoading: false,
@@ -46,11 +47,31 @@ const orderSlice = createSlice({
             .addCase(createOrder.fulfilled, (state, action) => {
                 state.loading = false;
                 state.order = action.payload.order;
-                state.orders.unshift(action.payload.order);
+                if (action.payload.order.paymentMethod !== "ONLINE") {
+                    state.orders.unshift(action.payload.order);
+                }
                 state.successMessage = action.payload.message;
             })
             .addCase(createOrder.rejected, (state, action) => {
                 state.loading = false;
+                state.errorMessage = action.payload;
+            })
+
+            .addCase(verifyOrderPayment.pending, (state) => {
+                state.paymentVerificationLoading = true;
+                state.errorMessage = null;
+            })
+            .addCase(verifyOrderPayment.fulfilled, (state, action) => {
+                state.paymentVerificationLoading = false;
+                state.order = action.payload.order;
+                state.orders = [
+                    action.payload.order,
+                    ...state.orders.filter((order) => order._id !== action.payload.order._id)
+                ];
+                state.successMessage = action.payload.message;
+            })
+            .addCase(verifyOrderPayment.rejected, (state, action) => {
+                state.paymentVerificationLoading = false;
                 state.errorMessage = action.payload;
             })
 

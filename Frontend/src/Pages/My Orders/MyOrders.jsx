@@ -19,19 +19,14 @@ const MyOrders = () => {
     // get orders and loading state from redux store
     const { orders, ordersLoading } = useSelector((state) => state.order);
 
-    console.log(orders);
-    
     // local state to manage active tab
     const [activeTab, setActiveTab] = useState("all");
 
-    // fetch user's orders on component mount
+    // Fetch populated order data whenever this page is opened. Newly placed
+    // orders in Redux may not include the populated restaurant document yet.
     useEffect(() => {
-
-        if (orders.length === 0) {
-            dispatch(getMyOrders());
-        }
-
-    }, [dispatch, orders.length]);
+        dispatch(getMyOrders());
+    }, [dispatch]);
 
     // useMemo to filter orders based on active tab
     const filteredOrders = useMemo(() => {

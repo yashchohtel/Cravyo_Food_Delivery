@@ -809,6 +809,31 @@
     transition: 0.2s ease;
 }
 
+.checkoutPage__bottomActions {
+    flex: 1;
+    max-width: 22rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.3rem;
+}
+
+.checkoutPage__freshTestPaymentButton {
+    border: 0;
+    background: transparent;
+    color: #68716f;
+    min-height: 2rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.checkoutPage__freshTestPaymentButton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .checkoutPage__placeOrderButton:active {
     transform: scale(0.97);
 }
