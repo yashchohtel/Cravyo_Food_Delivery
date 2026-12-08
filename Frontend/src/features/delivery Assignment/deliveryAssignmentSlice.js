@@ -30,6 +30,18 @@ const deliveryAssignmentSlice = createSlice({
         clearDeliveryAssignmentMessages: (state) => {
             state.errorMessage = null;
             state.successMessage = null;
+        },
+
+        // Insert a newly broadcast assignment into this delivery boy's available list.
+        receiveBroadcastAssignment: (state, action) => {
+            const assignment = action.payload;
+            if (!assignment?._id || state.assignments.some((item) => String(item._id) === String(assignment._id))) return;
+            state.assignments.unshift(assignment);
+        },
+
+        // Remove a broadcast offer as soon as any delivery boy accepts it.
+        removeBroadcastAssignment: (state, action) => {
+            state.assignments = state.assignments.filter((item) => String(item._id) !== String(action.payload));
         }
 
     },
@@ -91,6 +103,10 @@ const deliveryAssignmentSlice = createSlice({
 
                 // Update selected assignment details
                 state.selectedAssignment = action.payload.assignment;
+                state.myAssignments = [
+                    action.payload.assignment,
+                    ...state.myAssignments.filter((item) => String(item._id) !== String(action.payload.assignment._id))
+                ];
 
                 state.successMessage = action.payload.message;
 
@@ -173,7 +189,9 @@ const deliveryAssignmentSlice = createSlice({
 });
 
 export const {
-    clearDeliveryAssignmentMessages
+    clearDeliveryAssignmentMessages,
+    receiveBroadcastAssignment,
+    removeBroadcastAssignment
 } = deliveryAssignmentSlice.actions;
 
 export default deliveryAssignmentSlice.reducer;

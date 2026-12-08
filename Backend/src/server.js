@@ -14,6 +14,11 @@ import foodItemRouter from "./features/foodItem/foodItemRoutes.js";
 import orderRouter from "./features/order/orderRoute.js";
 import userRouter from "./features/user/userRoutes.js";
 import deliveryAssignmentRouter from "./features/delivery Assignment/deliveryAssignmentRoute.js";
+import notificationRouter from "./features/notification/notificationRoute.js";
+import http from "http"; // Import the http module to create an HTTP server
+import { Server as SocketIOServer } from "socket.io";
+// Keep Socket.IO connection event handlers outside the server bootstrap.
+import registerSocketHandlers from "./socket/socketHandler.js";
 
 // -------------------- CONFIGURATION -------------------- //
 
@@ -26,6 +31,33 @@ dotenv.config({
 // Initialize the Express app
 const app = express();
 
+// -------------------- HTTP SERVER -------------------- //
+
+const server = http.createServer(app); // Create an HTTP server using the Express app
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://10.74.227.238:5173",
+    "https://mycravo.netlify.app"
+];
+
+const io = new SocketIOServer(server, {
+    cors: {
+        origin: allowedOrigins,
+        methods: ["GET", "POST"],
+        credentials: true
+    }
+});
+
+// Parse the existing HTTP-only login cookie on Socket.IO handshake requests.
+io.engine.use(cookieParser());
+
+// Make Socket.IO available to route handlers for later real-time events.
+app.set("io", io);
+
+// Register Socket.IO connection and disconnection logging.
+registerSocketHandlers(io);
+
 // -------------------- MIDDLEWARES -------------------- //
 
 // Enable JSON parsing for request bodies
@@ -34,12 +66,7 @@ app.set('query parser', 'extended');
 
 // Enable CORS to allow frontend to communicate with backend
 app.use(cors({
-    // Allow requests from this origin
-    origin: [
-        "http://localhost:5173",
-        "http://10.74.227.238:5173",
-        "https://mycravo.netlify.app/"
-    ],
+    origin: allowedOrigins,
     credentials: true, // Allow cookies to be sent with requests
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"], // Allowed HTTP methods
 }));
@@ -71,6 +98,9 @@ app.use("/api/foodItem", foodItemRouter);
 // order Router `/api/order` - Use orderRouter for handling order related routes
 app.use("/api/order", orderRouter);
 
+// Serve the signed-in user's persisted notification inbox.
+app.use("/api/notifications", notificationRouter);
+
 // Delivery Assignment Router `/api/deliveryAssignment` - Use deliveryAssignmentRouter for handling delivery assignment related routes
 app.use("/api/deliveryAssignment", deliveryAssignmentRouter);
 
@@ -84,6 +114,6 @@ app.use(errorMiddleware); // Use error middleware
 const PORT = process.env.PORT || 4000;
 
 // Start the server and listen for requests
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

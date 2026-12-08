@@ -121,6 +121,12 @@ const userSchema = new mongoose.Schema({
         deliveryAddress: { type: String, trim: true, default: "" }
     },
 
+    // user socket id for real-time communication
+    socketId: {
+        type: String,
+        default: ""
+    }
+
 }, { timestamps: true })
 
 // Create a geospatial index on the location field for efficient location-based queries

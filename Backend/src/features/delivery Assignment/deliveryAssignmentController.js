@@ -2,6 +2,27 @@ import DeliveryAssignment from "../../models/deliveryAssignment.modal.js";
 import Order from "../../models/order.modal.js";
 import ErrorHandler from "../../utils/errorHandler.js";
 import { calculateDistance } from "../../utils/utilityFunctions.js";
+import { createAndEmitNotification } from "../notification/notificationService.js";
+import { emitOrderUpdated } from "../order/orderSocketService.js";
+
+// Notify the customer after a delivery action has committed successfully.
+const notifyCustomerOfDeliveryChange = async (req, assignment, type, title, message) => {
+    const order = assignment.order;
+    const customerId = order?.user?._id || order?.user;
+    const io = req.app.get("io");
+
+    await emitOrderUpdated(io, order?._id || order);
+    if (customerId) {
+        await createAndEmitNotification({
+            io,
+            recipientId: customerId,
+            type,
+            title,
+            message,
+            orderId: order?._id || order
+        });
+    }
+};
 
 // Get available delivery assignments
 export const getAvailableAssignments = async (req, res, next) => {
@@ -108,6 +129,7 @@ export const acceptDeliveryAssignment = async (req, res, next) => {
 
         // Populate assignment details after successful acceptance
         assignment = await DeliveryAssignment.findById(assignment._id)
+            .populate("assignedTo", "fullName mobileNumber profileImage")
             .populate({
                 path: "order",
                 populate: {
@@ -116,6 +138,23 @@ export const acceptDeliveryAssignment = async (req, res, next) => {
                 }
             })
             .populate("shop", "name image address mobileNumber deliveryTime");
+
+        // Remove this claimed offer from every delivery boy's live available list.
+        const io = req.app.get("io");
+        for (const deliveryBoyId of assignment.broadcastedTo) {
+            io?.to(`user:${deliveryBoyId}`).emit("delivery:assignment:claimed", {
+                assignmentId: assignment._id.toString()
+            });
+        }
+
+        // Send the newly assigned delivery partner to the customer's open order page and inbox.
+        await notifyCustomerOfDeliveryChange(
+            req,
+            assignment,
+            "delivery_assigned",
+            "Delivery partner assigned",
+            `${assignment.assignedTo?.fullName || "A delivery partner"} accepted your order.`
+        );
 
         return res.status(200).json({
             success: true,
@@ -231,6 +270,15 @@ export const markOrderPickedUp = async (req, res, next) => {
         );
     }
 
+    // Update the customer's order page as soon as pickup is confirmed.
+    await notifyCustomerOfDeliveryChange(
+        req,
+        assignment,
+        "order_status",
+        "Order picked up",
+        `Your order #${assignment.order._id.toString().slice(-6)} has been picked up.`
+    );
+
     // Return success response
     return res.status(200).json({
         success: true,
@@ -318,6 +366,15 @@ export const markOrderDelivered = async (req, res, next) => {
                 }
             })
             .populate("shop", "name image address mobileNumber deliveryTime");
+
+        // Keep the customer's live order page and notification inbox in sync with delivery completion.
+        await notifyCustomerOfDeliveryChange(
+            req,
+            assignment,
+            "order_status",
+            "Order delivered",
+            `Your order #${assignment.order._id.toString().slice(-6)} has been delivered.`
+        );
 
         // Return success response
         return res.status(200).json({
@@ -416,6 +473,15 @@ export const cancelDeliveryOrder = async (req, res, next) => {
                 }
             })
             .populate("shop", "name image address mobileNumber deliveryTime");
+
+        // Tell the customer immediately if the delivery partner cancels the active delivery.
+        await notifyCustomerOfDeliveryChange(
+            req,
+            assignment,
+            "order_status",
+            "Delivery cancelled",
+            `Delivery for order #${assignment.order._id.toString().slice(-6)} was cancelled.`
+        );
 
         // Return success response
         return res.status(200).json({

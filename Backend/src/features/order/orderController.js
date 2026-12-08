@@ -5,8 +5,12 @@ import Order from "../../models/order.modal.js";
 import Shop from "../../models/shop.model.js";
 import ErrorHandler from "../../utils/errorHandler.js";
 import { createDeliveryAssignment } from "../../utils/utilityFunctions.js";
+import { createAndEmitNotification } from "../notification/notificationService.js";
+import { emitOrderUpdated } from "./orderSocketService.js";
 
+// get razarpay client id and secret
 const getRazorpayClient = () => {
+
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
@@ -17,6 +21,7 @@ const getRazorpayClient = () => {
     return new Razorpay({ key_id: keyId, key_secret: keySecret });
 };
 
+// increment food order counts for cod
 const incrementFoodOrderCounts = async (items) => {
     for (const item of items) {
         await FoodItem.findByIdAndUpdate(item.foodId, { $inc: { totalOrders: item.quantity } });
@@ -157,6 +162,7 @@ export const createOrder = async (req, res, next) => {
     });
 
     let razorpayOrder = null;
+
     if (paymentMethod === "ONLINE") {
         try {
             razorpayOrder = await razorpay.orders.create({
@@ -188,6 +194,18 @@ export const createOrder = async (req, res, next) => {
     // Count COD orders now; online orders are counted only after payment is confirmed.
     if (paymentMethod === "COD") await incrementFoodOrderCounts(orderItems);
 
+    // Tell the restaurant owner about confirmed COD orders; online orders wait for payment verification.
+    if (paymentMethod === "COD" && shop.owner) {
+        await createAndEmitNotification({
+            io: req.app.get("io"),
+            recipientId: shop.owner,
+            type: "new_order",
+            title: "New order received",
+            message: `Order #${order._id.toString().slice(-6)} is waiting for your confirmation.`,
+            orderId: order._id
+        });
+    }
+
     res.status(201).json({
         success: true,
         message: paymentMethod === "ONLINE" ? "Payment order created" : "Order placed successfully",
@@ -206,6 +224,7 @@ export const createOrder = async (req, res, next) => {
 
 // Verify Razorpay Checkout response and confirm the local order only after capture.
 export const verifyOrderPayment = async (req, res, next) => {
+
     const { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
     if (!orderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -213,16 +232,20 @@ export const verifyOrderPayment = async (req, res, next) => {
     }
 
     const order = await Order.findOne({ _id: orderId, user: req.user._id });
+
     if (!order) return next(new ErrorHandler("Order not found", 404));
     if (order.paymentMethod !== "ONLINE" || !order.razorpayOrderId) {
         return next(new ErrorHandler("This order is not an online payment order", 400));
     }
 
     if (order.paymentStatus === "paid") {
+
         if (order.razorpayPaymentId === razorpay_payment_id && order.razorpayOrderId === razorpay_order_id) {
             return res.status(200).json({ success: true, message: "Payment already verified", order });
         }
+
         return next(new ErrorHandler("This order has already been paid", 409));
+
     }
 
     if (order.paymentStatus !== "pending" || order.razorpayOrderId !== razorpay_order_id) {
@@ -230,6 +253,7 @@ export const verifyOrderPayment = async (req, res, next) => {
     }
 
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
     if (!keySecret) return next(new ErrorHandler("Online payment is not configured yet", 503));
 
     const expectedSignature = createHmac("sha256", keySecret)
@@ -290,24 +314,32 @@ export const verifyOrderPayment = async (req, res, next) => {
 
     await incrementFoodOrderCounts(paidOrder.items);
 
+    // Notify the restaurant only after Razorpay capture and local payment confirmation succeed.
+    const paidRestaurant = await Shop.findById(paidOrder.restaurant.restaurantId).select("owner");
+    if (paidRestaurant?.owner) {
+        await createAndEmitNotification({
+            io: req.app.get("io"),
+            recipientId: paidRestaurant.owner,
+            type: "new_order",
+            title: "New paid order received",
+            message: `Order #${paidOrder._id.toString().slice(-6)} is ready for confirmation.`,
+            orderId: paidOrder._id
+        });
+    }
+
     return res.status(200).json({
         success: true,
         message: "Payment verified and order confirmed",
         order: paidOrder
     });
+
 };
 
 // Get logged-in user's orders
 export const getMyOrders = async (req, res, next) => {
 
     // Fetch orders for the logged-in user
-    const orders = await Order.find({
-        user: req.user._id,
-        $or: [
-            { paymentMethod: "COD" },
-            { paymentMethod: "ONLINE", paymentStatus: "paid" }
-        ]
-    })
+    const orders = await Order.find({ user: req.user._id })
         .populate({
             path: "restaurant.restaurantId",
             select: "name image owner address.latitude address.longitude",
@@ -344,11 +376,7 @@ export const getRestaurantOrders = async (req, res, next) => {
     }
 
     const orders = await Order.find({
-        "restaurant.restaurantId": restaurant._id,
-        $or: [
-            { paymentMethod: "COD" },
-            { paymentMethod: "ONLINE", paymentStatus: "paid" }
-        ]
+        "restaurant.restaurantId": restaurant._id
     })
         .populate("user", "fullName email mobileNumber")
         .sort({ createdAt: -1 });
@@ -403,9 +431,7 @@ export const updateOrderStatus = async (req, res, next) => {
         return next(new ErrorHandler("Order not found", 404));
     }
 
-    if (order.paymentMethod === "ONLINE" && order.paymentStatus !== "paid") {
-        return next(new ErrorHandler("Order cannot be processed before online payment is confirmed", 409));
-    }
+    const previousStatus = order.status;
 
     // Update the order status
     order.status = status;
@@ -414,7 +440,7 @@ export const updateOrderStatus = async (req, res, next) => {
     if (status === "out_for_delivery" && !order.deliveryAssignment) {
 
         // create delivery assignment utility funciton
-        await createDeliveryAssignment(order, restaurant);
+        await createDeliveryAssignment(order, restaurant, req.app.get("io"));
 
     }
 
@@ -423,6 +449,29 @@ export const updateOrderStatus = async (req, res, next) => {
 
     // Save the updated order to the database
     await order.save();
+
+    // Send the populated latest order to the customer's open order-details page.
+    await emitOrderUpdated(req.app.get("io"), order._id);
+
+    // Notify the customer only after a real status change is saved successfully.
+    if (previousStatus !== status) {
+        const statusLabels = {
+            pending: "pending",
+            confirmed: "confirmed",
+            preparing: "being prepared",
+            out_for_delivery: "out for delivery",
+            delivered: "delivered",
+            cancelled: "cancelled"
+        };
+        await createAndEmitNotification({
+            io: req.app.get("io"),
+            recipientId: order.user._id || order.user,
+            type: "order_status",
+            title: "Order status updated",
+            message: `Your order #${order._id.toString().slice(-6)} is ${statusLabels[status]}.`,
+            orderId: order._id
+        });
+    }
 
     // Return the updated order details in the response
     return res.status(200).json({

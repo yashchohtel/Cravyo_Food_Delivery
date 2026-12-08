@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { getShopById } from '../../../features/restaurant dashboard/restaurant/restaurantThunk.js';
 import { updateCartRestaurant } from '../../../features/cart/cartSlice.js';
+import NotificationBell from '../../Notifications/NotificationBell.jsx';
 
 const NavbarTop = () => {
 
@@ -105,6 +106,9 @@ const NavbarTop = () => {
 
         {/* Right */}
         <div className="navbar-right">
+
+          {/* Show the signed-in customer's notification inbox beside the cart. */}
+          {user && <NotificationBell />}
 
           {/* Cart */}
           <button

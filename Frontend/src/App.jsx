@@ -8,6 +8,9 @@ import AppLoadingSplash from "./Components/Splash Screens/App Loading Splash/App
 import useUpdateLocation from "./hooks/User Hooks/useUpdateLocation";
 import { setDeliveryBoyActiveStatus } from "./features/user/userSlice";
 
+// Shared real-time client used across app routes.
+import { socket } from "./socketClient";
+
 function App() {
 
   // initialize use dispatch
@@ -20,6 +23,7 @@ function App() {
 
   // Get auth state from Redux store
   const { user, authLoading } = useSelector((state) => state.auth);
+  const currentUserId = user?._id || user?.id;
 
   // console.log(user);
 
@@ -42,6 +46,31 @@ function App() {
 
   }, [dispatch]);
 
+  // Connect only after login is restored so the server can authenticate this socket from its cookie.
+  useEffect(() => {
+
+    if (authLoading || !currentUserId) {
+      socket.disconnect();
+      return;
+    }
+
+    const handleConnect = () => console.info("Socket.IO connected:", socket.id);
+    const handleConnectError = (error) => console.error("Socket.IO connection failed:", error.message);
+    const handleDisconnect = (reason) => console.info("Socket.IO disconnected:", reason);
+
+    socket.on("connect", handleConnect);
+    socket.on("connect_error", handleConnectError);
+    socket.on("disconnect", handleDisconnect);
+    socket.connect();
+
+    return () => {
+      socket.off("connect", handleConnect);
+      socket.off("connect_error", handleConnectError);
+      socket.off("disconnect", handleDisconnect);
+      socket.disconnect();
+    };
+
+  }, [authLoading, currentUserId]);
 
   // Sync delivery boy status with authenticated user
   useEffect(() => {

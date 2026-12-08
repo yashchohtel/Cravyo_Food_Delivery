@@ -60,7 +60,7 @@
 }
 
 .address {
-    width: min(32rem, 68vw);
+    width: min(32rem, 53vw);
 
     margin: 0.2rem 0 0 0.4rem;
 
@@ -524,10 +524,6 @@
         padding: 1.2rem max(2rem, calc((100vw - 120rem) / 2));
     }
 
-    .address {
-        width: min(48rem, 55vw);
-    }
-
     .navbar-right {
         gap: 1.6rem;
     }
@@ -544,11 +540,6 @@
 ================================================== */
 
 @media (max-width: 380px) {
-
-    .address {
-        width: min(21rem, calc(100vw - 14rem));
-        font-size: 1.2rem;
-    }
 
     .icon-btn {
         width: 3.3rem;

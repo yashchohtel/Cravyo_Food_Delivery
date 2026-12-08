@@ -21,7 +21,7 @@ export const calculateDistance = (lat1, lon1, lat2, lon2) => {
 };
 
 // CREATE DELIVERY ASSIGNMENT
-export const createDeliveryAssignment = async (order, restaurant) => {
+export const createDeliveryAssignment = async (order, restaurant, io) => {
 
     // Check if assignment already exists
     if (order.deliveryAssignment) {
@@ -111,6 +111,17 @@ export const createDeliveryAssignment = async (order, restaurant) => {
 
     // Save order
     await order.save();
+
+    // Push the populated assignment to each nearby available delivery boy immediately.
+    const liveAssignment = await DeliveryAssignment.findById(assignment._id)
+        .populate("order")
+        .populate("shop", "name image address mobileNumber deliveryTime");
+    const assignmentData = liveAssignment?.toObject();
+    if (assignmentData) {
+        for (const deliveryBoyId of deliveryBoyIds) {
+            io?.to(`user:${deliveryBoyId}`).emit("delivery:assignment:new", assignmentData);
+        }
+    }
 
     return assignment;
 };

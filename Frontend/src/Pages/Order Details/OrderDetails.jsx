@@ -7,6 +7,8 @@ import { getMyOrders } from "../../features/order/orderThunk";
 import { addFoodItemReview } from "../../features/restaurant dashboard/foodItems/foodItemThunk";
 import DeliveryTrackingMap from "../../Components/Ui/Delivery Tracking Map/DeliveryTrackingMap";
 import { toast } from "react-hot-toast";
+import { socket } from "../../socketClient";
+import { receiveLiveOrder } from "../../features/order/orderSlice";
 
 const OrderDetails = () => {
 
@@ -30,6 +32,18 @@ const OrderDetails = () => {
     // Fetch latest orders when Order Details page opens
     useEffect(() => {
         dispatch(getMyOrders());
+    }, [dispatch, orderId]);
+
+    // Update this page's Redux order immediately when the backend publishes a saved order change.
+    useEffect(() => {
+        const handleOrderUpdated = (updatedOrder) => {
+            if (String(updatedOrder?._id) === String(orderId)) {
+                dispatch(receiveLiveOrder(updatedOrder));
+            }
+        };
+
+        socket.on("order:updated", handleOrderUpdated);
+        return () => socket.off("order:updated", handleOrderUpdated);
     }, [dispatch, orderId]);
 
     // Find the latest order from Redux

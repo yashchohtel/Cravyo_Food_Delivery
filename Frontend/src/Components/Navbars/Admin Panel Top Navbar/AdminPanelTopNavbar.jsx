@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import { FiUser } from "react-icons/fi";
 import { LuBike, LuHouse, LuStore, LuUserRound } from "react-icons/lu";
 import { useEffect, useRef, useState } from 'react';
+import NotificationBell from '../../Notifications/NotificationBell.jsx';
 
 const AdminPanelTopNavbar = () => {
 
@@ -88,6 +89,9 @@ const AdminPanelTopNavbar = () => {
 
                 {/* Right */}
                 <div className="navbar-right" ref={accountMenuRef}>
+
+                    {/* Restaurant owners receive incoming order notifications in this dashboard. */}
+                    {user?.roles?.includes("restaurantOwner") && <NotificationBell />}
 
                     {/* Admin Profile */}
                     <button

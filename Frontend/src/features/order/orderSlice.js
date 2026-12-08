@@ -1,6 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { createOrder, getMyOrders, getRestaurantOrders, updateOrderStatus, verifyOrderPayment } from "./orderThunk";
 
+// Include assignment timestamps because pickup changes can leave the parent order timestamp unchanged.
+const getOrderFreshness = (order) => Math.max(
+    Date.parse(order?.updatedAt || "") || 0,
+    Date.parse(order?.deliveryAssignment?.updatedAt || "") || 0
+);
+
 const initialState = {
     order: null,
     orders: [],
@@ -29,6 +35,20 @@ const orderSlice = createSlice({
 
         clearOrder: (state) => {
             state.order = null;
+        },
+
+        // Replace cached order data when the customer's authenticated socket receives an update.
+        receiveLiveOrder: (state, action) => {
+            const liveOrder = action.payload;
+            if (!liveOrder?._id) return;
+
+            const orderIndex = state.orders.findIndex((order) => String(order._id) === String(liveOrder._id));
+            if (orderIndex === -1) state.orders.unshift(liveOrder);
+            else state.orders[orderIndex] = liveOrder;
+
+            if (String(state.order?._id) === String(liveOrder._id)) {
+                state.order = liveOrder;
+            }
         }
 
     },
@@ -82,7 +102,13 @@ const orderSlice = createSlice({
             })
             .addCase(getMyOrders.fulfilled, (state, action) => {
                 state.ordersLoading = false;
-                state.orders = action.payload.orders;
+                const fetchedOrders = action.payload.orders || [];
+                state.orders = fetchedOrders.map((fetchedOrder) => {
+                    const cachedOrder = state.orders.find((order) => String(order._id) === String(fetchedOrder._id));
+                    return cachedOrder && getOrderFreshness(cachedOrder) > getOrderFreshness(fetchedOrder)
+                        ? cachedOrder
+                        : fetchedOrder;
+                });
             })
             .addCase(getMyOrders.rejected, (state, action) => {
                 state.ordersLoading = false;
@@ -130,7 +156,8 @@ const orderSlice = createSlice({
 
 export const {
     clearOrderMessages,
-    clearOrder
+    clearOrder,
+    receiveLiveOrder
 } = orderSlice.actions;
 
 export default orderSlice.reducer;

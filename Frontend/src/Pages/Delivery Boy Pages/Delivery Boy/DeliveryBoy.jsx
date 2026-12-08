@@ -7,6 +7,12 @@ import DeliveryBoyBottomNav from "../../../Components/Navbars/Delivery Boy Botto
 // eslint-disable-next-line no-unused-vars
 import { LuBell, LuArrowLeft } from "react-icons/lu";
 import { FiUser } from "react-icons/fi";
+import { toast } from "react-hot-toast";
+import { socket } from "../../../socketClient";
+import {
+    receiveBroadcastAssignment,
+    removeBroadcastAssignment
+} from "../../../features/delivery Assignment/deliveryAssignmentSlice";
 
 const DeliveryBoy = () => {
 
@@ -30,6 +36,24 @@ const DeliveryBoy = () => {
     // Fetch available delivery assignments
     useEffect(() => {
         dispatch(getAvailableAssignments());
+    }, [dispatch]);
+
+    // Keep available delivery offers current while this delivery boy is signed in.
+    useEffect(() => {
+        const handleNewAssignment = (assignment) => {
+            dispatch(receiveBroadcastAssignment(assignment));
+            toast.success("New delivery order available");
+        };
+        const handleClaimedAssignment = ({ assignmentId }) => {
+            dispatch(removeBroadcastAssignment(assignmentId));
+        };
+
+        socket.on("delivery:assignment:new", handleNewAssignment);
+        socket.on("delivery:assignment:claimed", handleClaimedAssignment);
+        return () => {
+            socket.off("delivery:assignment:new", handleNewAssignment);
+            socket.off("delivery:assignment:claimed", handleClaimedAssignment);
+        };
     }, [dispatch]);
 
     // Log available assignments
