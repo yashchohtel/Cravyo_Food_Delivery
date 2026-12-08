@@ -37,7 +37,7 @@ const orderSlice = createSlice({
             state.order = null;
         },
 
-        // Replace cached order data when the customer's authenticated socket receives an update.
+        // Keep the customer's cached order in sync with authenticated order socket events.
         receiveLiveOrder: (state, action) => {
             const liveOrder = action.payload;
             if (!liveOrder?._id) return;
@@ -49,6 +49,16 @@ const orderSlice = createSlice({
             if (String(state.order?._id) === String(liveOrder._id)) {
                 state.order = liveOrder;
             }
+        },
+
+        // Add or replace a restaurant order when the backend publishes a live order snapshot.
+        receiveLiveRestaurantOrder: (state, action) => {
+            const liveOrder = action.payload;
+            if (!liveOrder?._id) return;
+
+            const orderIndex = state.restaurantOrders.findIndex((order) => String(order._id) === String(liveOrder._id));
+            if (orderIndex === -1) state.restaurantOrders.unshift(liveOrder);
+            else state.restaurantOrders[orderIndex] = liveOrder;
         }
 
     },
@@ -122,7 +132,18 @@ const orderSlice = createSlice({
             })
             .addCase(getRestaurantOrders.fulfilled, (state, action) => {
                 state.restaurantOrdersLoading = false;
-                state.restaurantOrders = action.payload.orders;
+                const fetchedOrders = action.payload.orders || [];
+                const cachedOrders = state.restaurantOrders;
+                const fetchedIds = new Set(fetchedOrders.map((order) => String(order._id)));
+                state.restaurantOrders = [
+                    ...cachedOrders.filter((order) => !fetchedIds.has(String(order._id))),
+                    ...fetchedOrders.map((fetchedOrder) => {
+                        const cachedOrder = cachedOrders.find((order) => String(order._id) === String(fetchedOrder._id));
+                        return cachedOrder && getOrderFreshness(cachedOrder) > getOrderFreshness(fetchedOrder)
+                            ? cachedOrder
+                            : fetchedOrder;
+                    })
+                ];
             })
             .addCase(getRestaurantOrders.rejected, (state, action) => {
                 state.restaurantOrdersLoading = false;
@@ -157,7 +178,8 @@ const orderSlice = createSlice({
 export const {
     clearOrderMessages,
     clearOrder,
-    receiveLiveOrder
+    receiveLiveOrder,
+    receiveLiveRestaurantOrder
 } = orderSlice.actions;
 
 export default orderSlice.reducer;

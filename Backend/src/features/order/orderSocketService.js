@@ -3,7 +3,8 @@ import Order from "../../models/order.modal.js";
 // Send the latest customer-visible order snapshot after a saved order or assignment change.
 export const emitOrderUpdated = async (io, orderId) => {
     const order = await Order.findById(orderId)
-        .populate("restaurant.restaurantId", "name image address.latitude address.longitude")
+        .populate("user", "fullName email mobileNumber")
+        .populate("restaurant.restaurantId", "name image owner address.latitude address.longitude")
         .populate({
             path: "deliveryAssignment",
             populate: {
@@ -15,6 +16,14 @@ export const emitOrderUpdated = async (io, orderId) => {
     if (!order) return null;
 
     const orderSnapshot = order.toObject();
-    io?.to(`user:${order.user}`).emit("order:updated", orderSnapshot);
+    const roomIds = new Set([
+        order.user?._id?.toString() || order.user?.toString(),
+        order.restaurant?.restaurantId?.owner?.toString()
+    ].filter(Boolean));
+
+    for (const userId of roomIds) {
+        io?.to(`user:${userId}`).emit("order:updated", orderSnapshot);
+    }
+
     return orderSnapshot;
 };

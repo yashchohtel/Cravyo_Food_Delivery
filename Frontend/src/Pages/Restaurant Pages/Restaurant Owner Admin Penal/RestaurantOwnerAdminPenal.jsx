@@ -6,6 +6,8 @@ import { useDispatch } from 'react-redux'
 import { useEffect } from 'react'
 import { getMyRestaurant } from '../../../features/restaurant dashboard/restaurant/restaurantThunk'
 import { getRestaurantOrders } from '../../../features/order/orderThunk'
+import { socket } from '../../../socketClient'
+import { receiveLiveRestaurantOrder } from '../../../features/order/orderSlice'
 
 const RestaurantOwnerAdminPenal = () => {
 
@@ -21,6 +23,13 @@ const RestaurantOwnerAdminPenal = () => {
     // dispatch get restaurant orders
     dispatch(getRestaurantOrders());
 
+  }, [dispatch]);
+
+  // Keep restaurant orders and dashboard counts in sync with new orders and delivery status changes.
+  useEffect(() => {
+    const handleOrderUpdated = (order) => dispatch(receiveLiveRestaurantOrder(order));
+    socket.on('order:updated', handleOrderUpdated);
+    return () => socket.off('order:updated', handleOrderUpdated);
   }, [dispatch]);
 
   return (

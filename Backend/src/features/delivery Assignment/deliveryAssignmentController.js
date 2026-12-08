@@ -1,12 +1,13 @@
 import DeliveryAssignment from "../../models/deliveryAssignment.modal.js";
 import Order from "../../models/order.modal.js";
+import Shop from "../../models/shop.model.js";
 import ErrorHandler from "../../utils/errorHandler.js";
 import { calculateDistance } from "../../utils/utilityFunctions.js";
 import { createAndEmitNotification } from "../notification/notificationService.js";
 import { emitOrderUpdated } from "../order/orderSocketService.js";
 
 // Notify the customer after a delivery action has committed successfully.
-const notifyCustomerOfDeliveryChange = async (req, assignment, type, title, message) => {
+const notifyCustomerOfDeliveryChange = async (req, assignment, type, title, message, restaurantNotification = null) => {
     const order = assignment.order;
     const customerId = order?.user?._id || order?.user;
     const io = req.app.get("io");
@@ -21,6 +22,20 @@ const notifyCustomerOfDeliveryChange = async (req, assignment, type, title, mess
             message,
             orderId: order?._id || order
         });
+    }
+
+    if (restaurantNotification) {
+        const shop = await Shop.findById(assignment.shop?._id || assignment.shop).select("owner");
+        if (shop?.owner) {
+            await createAndEmitNotification({
+                io,
+                recipientId: shop.owner,
+                type: "restaurant_order_status",
+                title: restaurantNotification.title,
+                message: restaurantNotification.message,
+                orderId: order?._id || order
+            });
+        }
     }
 };
 
@@ -373,7 +388,11 @@ export const markOrderDelivered = async (req, res, next) => {
             assignment,
             "order_status",
             "Order delivered",
-            `Your order #${assignment.order._id.toString().slice(-6)} has been delivered.`
+            `Your order #${assignment.order._id.toString().slice(-6)} has been delivered.`,
+            {
+                title: "Order delivered",
+                message: `Order #${assignment.order._id.toString().slice(-6)} was delivered to the customer.`
+            }
         );
 
         // Return success response
@@ -480,7 +499,11 @@ export const cancelDeliveryOrder = async (req, res, next) => {
             assignment,
             "order_status",
             "Delivery cancelled",
-            `Delivery for order #${assignment.order._id.toString().slice(-6)} was cancelled.`
+            `Delivery for order #${assignment.order._id.toString().slice(-6)} was cancelled.`,
+            {
+                title: "Delivery cancelled",
+                message: `Delivery for order #${assignment.order._id.toString().slice(-6)} was cancelled by the delivery partner.`
+            }
         );
 
         // Return success response

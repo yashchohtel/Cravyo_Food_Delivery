@@ -196,6 +196,8 @@ export const createOrder = async (req, res, next) => {
 
     // Tell the restaurant owner about confirmed COD orders; online orders wait for payment verification.
     if (paymentMethod === "COD" && shop.owner) {
+        // Send the saved order snapshot so the restaurant's order list updates with its notification.
+        await emitOrderUpdated(req.app.get("io"), order._id);
         await createAndEmitNotification({
             io: req.app.get("io"),
             recipientId: shop.owner,
@@ -313,6 +315,9 @@ export const verifyOrderPayment = async (req, res, next) => {
     }
 
     await incrementFoodOrderCounts(paidOrder.items);
+
+    // Make the newly paid order appear in the restaurant's open orders screen immediately.
+    await emitOrderUpdated(req.app.get("io"), paidOrder._id);
 
     // Notify the restaurant only after Razorpay capture and local payment confirmation succeed.
     const paidRestaurant = await Shop.findById(paidOrder.restaurant.restaurantId).select("owner");

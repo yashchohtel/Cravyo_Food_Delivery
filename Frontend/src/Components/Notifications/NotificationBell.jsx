@@ -85,7 +85,7 @@ const NotificationBell = () => {
         }
 
         setIsOpen(false);
-        if (notification.type === "new_order") {
+        if (["new_order", "restaurant_order_status"].includes(notification.type)) {
             navigate("/restaurant/admin-panel/orders");
         } else if (notification.order) {
             navigate(`/order/${notification.order}`);
