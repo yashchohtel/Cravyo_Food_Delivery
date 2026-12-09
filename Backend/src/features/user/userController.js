@@ -1,4 +1,5 @@
 import User from "../../models/user.model.js";
+import DeliveryAssignment from "../../models/deliveryAssignment.modal.js";
 import ErrorHandler from "../../utils/errorHandler.js";
 import { deleteFromCloudinary, uploadBufferToCloudinary } from "../../utils/uploadImage.js";
 
@@ -23,7 +24,8 @@ export const updateUserLocation = async (req, res, next) => {
     // console.log("Received location update request:", { latitude, longitude });
 
     // Validate location details
-    if (latitude === undefined || longitude === undefined) {
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+        latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
         return next(new ErrorHandler("Latitude and longitude are required", 400));
     }
 
@@ -46,6 +48,32 @@ export const updateUserLocation = async (req, res, next) => {
 
     // Save updated user
     await user.save();
+
+    // Share a delivery partner's coordinates only with customers whose orders are already picked up.
+    if (user.roles.includes("deliveryBoy")) {
+        const activeAssignments = await DeliveryAssignment.find({
+            assignedTo: user._id,
+            status: "assigned",
+            orderPicked: true
+        }).populate({ path: "order", select: "_id user status" });
+
+        const io = req.app.get("io");
+        for (const assignment of activeAssignments) {
+            const order = assignment.order;
+            const customerId = order?.user?._id || order?.user;
+            if (!customerId || order?.status !== "out_for_delivery") continue;
+
+            const locationUpdate = {
+                orderId: order._id.toString(),
+                assignmentId: assignment._id.toString(),
+                deliveryBoyLocation: { latitude, longitude },
+                updatedAt: new Date().toISOString()
+            };
+
+            io?.to(`user:${customerId}`).emit("delivery:location", locationUpdate);
+            io?.to(`user:${user._id}`).emit("delivery:location", locationUpdate);
+        }
+    }
 
     // Send success response
     res.status(200).json({

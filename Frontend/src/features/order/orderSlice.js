@@ -10,6 +10,7 @@ const getOrderFreshness = (order) => Math.max(
 const initialState = {
     order: null,
     orders: [],
+    liveDeliveryLocations: {},
     restaurantOrders: [],
     loading: false,
     paymentVerificationLoading: false,
@@ -49,6 +50,27 @@ const orderSlice = createSlice({
             if (String(state.order?._id) === String(liveOrder._id)) {
                 state.order = liveOrder;
             }
+        },
+
+        // Patch only the live driver's coordinates into the customer's cached order.
+        receiveLiveDeliveryLocation: (state, action) => {
+            const { orderId, deliveryBoyLocation } = action.payload || {};
+            if (!orderId || !deliveryBoyLocation) return;
+
+            state.liveDeliveryLocations[orderId] = deliveryBoyLocation;
+
+            const updateOrderLocation = (order) => {
+                if (String(order?._id) !== String(orderId) || !order.deliveryAssignment?.assignedTo) return;
+                const driver = order.deliveryAssignment.assignedTo;
+                driver.location = {
+                    ...(driver.location || {}),
+                    type: "Point",
+                    coordinates: [deliveryBoyLocation.longitude, deliveryBoyLocation.latitude]
+                };
+            };
+
+            state.orders.forEach(updateOrderLocation);
+            updateOrderLocation(state.order);
         },
 
         // Add or replace a restaurant order when the backend publishes a live order snapshot.
@@ -179,6 +201,7 @@ export const {
     clearOrderMessages,
     clearOrder,
     receiveLiveOrder,
+    receiveLiveDeliveryLocation,
     receiveLiveRestaurantOrder
 } = orderSlice.actions;
 

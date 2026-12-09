@@ -18,7 +18,8 @@ export const emitOrderUpdated = async (io, orderId) => {
     const orderSnapshot = order.toObject();
     const roomIds = new Set([
         order.user?._id?.toString() || order.user?.toString(),
-        order.restaurant?.restaurantId?.owner?.toString()
+        order.restaurant?.restaurantId?.owner?.toString(),
+        order.deliveryAssignment?.assignedTo?._id?.toString() || order.deliveryAssignment?.assignedTo?.toString()
     ].filter(Boolean));
 
     for (const userId of roomIds) {

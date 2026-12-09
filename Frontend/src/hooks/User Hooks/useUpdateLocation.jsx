@@ -2,11 +2,13 @@ import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { updateUserLocation } from "../../features/user/userThunk";
 
-const useUpdateLocation = () => { 
+const useUpdateLocation = (enabled = true) => {
 
     const dispatch = useDispatch();
 
     useEffect(() => {
+
+        if (!enabled || !navigator.geolocation) return undefined;
 
         const watchId = navigator.geolocation.watchPosition(
 
@@ -30,7 +32,7 @@ const useUpdateLocation = () => {
             navigator.geolocation.clearWatch(watchId);
         };
 
-    }, [dispatch]);
+    }, [dispatch, enabled]);
 
 };
 

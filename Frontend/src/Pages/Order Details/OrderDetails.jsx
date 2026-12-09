@@ -8,7 +8,7 @@ import { addFoodItemReview } from "../../features/restaurant dashboard/foodItems
 import DeliveryTrackingMap from "../../Components/Ui/Delivery Tracking Map/DeliveryTrackingMap";
 import { toast } from "react-hot-toast";
 import { socket } from "../../socketClient";
-import { receiveLiveOrder } from "../../features/order/orderSlice";
+import { receiveLiveDeliveryLocation, receiveLiveOrder } from "../../features/order/orderSlice";
 
 const OrderDetails = () => {
 
@@ -25,7 +25,7 @@ const OrderDetails = () => {
 
     const dispatch = useDispatch();
 
-    const { orders, ordersLoading } = useSelector(
+    const { orders, ordersLoading, liveDeliveryLocations } = useSelector(
         (state) => state.order
     );
 
@@ -42,8 +42,18 @@ const OrderDetails = () => {
             }
         };
 
+        const handleDeliveryLocation = (locationUpdate) => {
+            if (String(locationUpdate?.orderId) === String(orderId)) {
+                dispatch(receiveLiveDeliveryLocation(locationUpdate));
+            }
+        };
+
         socket.on("order:updated", handleOrderUpdated);
-        return () => socket.off("order:updated", handleOrderUpdated);
+        socket.on("delivery:location", handleDeliveryLocation);
+        return () => {
+            socket.off("order:updated", handleOrderUpdated);
+            socket.off("delivery:location", handleDeliveryLocation);
+        };
     }, [dispatch, orderId]);
 
     // Find the latest order from Redux
@@ -105,7 +115,7 @@ const OrderDetails = () => {
     const customerLocation = order.deliveryAddress;
     const restaurantLocation = order.restaurant?.restaurantId?.address;
     const deliveryBoyCoordinates = deliveryBoy?.location?.coordinates;
-    const deliveryBoyLocation = Array.isArray(deliveryBoyCoordinates) &&
+    const savedDeliveryBoyLocation = Array.isArray(deliveryBoyCoordinates) &&
         Number.isFinite(deliveryBoyCoordinates[0]) &&
         Number.isFinite(deliveryBoyCoordinates[1]) &&
         !(deliveryBoyCoordinates[0] === 0 && deliveryBoyCoordinates[1] === 0)
@@ -113,6 +123,9 @@ const OrderDetails = () => {
             longitude: deliveryBoyCoordinates[0],
             latitude: deliveryBoyCoordinates[1]
         }
+        : null;
+    const deliveryBoyLocation = isOutForDelivery
+        ? liveDeliveryLocations?.[orderId] || savedDeliveryBoyLocation
         : null;
     const showDeliveryBoyImage = Boolean(deliveryBoy?.profileImage) && failedDeliveryBoyImage !== deliveryBoy.profileImage;
 

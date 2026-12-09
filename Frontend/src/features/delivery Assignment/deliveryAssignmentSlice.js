@@ -42,6 +42,32 @@ const deliveryAssignmentSlice = createSlice({
         // Remove a broadcast offer as soon as any delivery boy accepts it.
         removeBroadcastAssignment: (state, action) => {
             state.assignments = state.assignments.filter((item) => String(item._id) !== String(action.payload));
+        },
+
+        // Keep the delivery partner's own active map marker in sync with GPS updates.
+        receiveLiveDeliveryLocation: (state, action) => {
+            const { assignmentId, deliveryBoyLocation } = action.payload || {};
+            if (!assignmentId || !deliveryBoyLocation) return;
+
+            const updateLocation = (assignment) => {
+                if (String(assignment?._id) !== String(assignmentId)) return;
+                assignment.deliveryBoyLocation = deliveryBoyLocation;
+            };
+
+            updateLocation(state.selectedAssignment);
+            state.myAssignments.forEach(updateLocation);
+        },
+
+        // Keep delivery state current when the customer or restaurant changes the order.
+        receiveLiveDeliveryOrder: (state, action) => {
+            const order = action.payload;
+            if (!order?._id) return;
+            const updateOrder = (assignment) => {
+                if (String(assignment?.order?._id) === String(order._id)) assignment.order = order;
+            };
+
+            updateOrder(state.selectedAssignment);
+            state.myAssignments.forEach(updateOrder);
         }
 
     },
@@ -143,6 +169,11 @@ const deliveryAssignmentSlice = createSlice({
             .addCase(markOrderPickedUp.fulfilled, (state, action) => {
                 state.markOrderPickedUpLoading = false;
                 state.selectedAssignment = action.payload.assignment;
+                state.myAssignments = state.myAssignments.map((assignment) =>
+                    String(assignment._id) === String(action.payload.assignment._id)
+                        ? action.payload.assignment
+                        : assignment
+                );
                 state.successMessage = action.payload.message;
             })
             .addCase(markOrderPickedUp.rejected, (state, action) => {
@@ -160,6 +191,11 @@ const deliveryAssignmentSlice = createSlice({
             .addCase(markOrderDelivered.fulfilled, (state, action) => {
                 state.markOrderDeliveredLoading = false;
                 state.selectedAssignment = action.payload.assignment;
+                state.myAssignments = state.myAssignments.map((assignment) =>
+                    String(assignment._id) === String(action.payload.assignment._id)
+                        ? action.payload.assignment
+                        : assignment
+                );
                 state.successMessage = action.payload.message;
             })
             .addCase(markOrderDelivered.rejected, (state, action) => {
@@ -177,6 +213,11 @@ const deliveryAssignmentSlice = createSlice({
             .addCase(cancelDeliveryOrder.fulfilled, (state, action) => {
                 state.cancelDeliveryOrderLoading = false;
                 state.selectedAssignment = action.payload.assignment;
+                state.myAssignments = state.myAssignments.map((assignment) =>
+                    String(assignment._id) === String(action.payload.assignment._id)
+                        ? action.payload.assignment
+                        : assignment
+                );
                 state.successMessage = action.payload.message;
             })
             .addCase(cancelDeliveryOrder.rejected, (state, action) => {
@@ -191,7 +232,9 @@ const deliveryAssignmentSlice = createSlice({
 export const {
     clearDeliveryAssignmentMessages,
     receiveBroadcastAssignment,
-    removeBroadcastAssignment
+    removeBroadcastAssignment,
+    receiveLiveDeliveryLocation,
+    receiveLiveDeliveryOrder
 } = deliveryAssignmentSlice.actions;
 
 export default deliveryAssignmentSlice.reducer;

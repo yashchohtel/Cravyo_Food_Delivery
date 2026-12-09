@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MapContainer, Marker, Polyline, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -8,6 +8,16 @@ import "./DeliveryTrackingMap.css";
 
 // is valid location object with latitude and longitude
 const isValidLocation = (location) => Number.isFinite(location?.latitude) && Number.isFinite(location?.longitude);
+
+const locationDistanceMeters = (first, second) => {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const latitudeDelta = radians(second.latitude - first.latitude);
+  const longitudeDelta = radians(second.longitude - first.longitude);
+  const value = Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(radians(first.latitude)) * Math.cos(radians(second.latitude)) *
+    Math.sin(longitudeDelta / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+};
 
 // customer icon for the map marker
 const customerIcon = L.divIcon({
@@ -127,6 +137,72 @@ const HomeToRestaurantRoute = ({ customerLocation, restaurantLocation }) => {
   );
 };
 
+// Refresh the dark customer-to-rider road route after meaningful rider movement.
+const HomeToDeliveryBoyRoute = ({ customerLocation, deliveryBoyLocation }) => {
+  const [route, setRoute] = useState(null);
+  const lastRequestRef = useRef(null);
+  const controllerRef = useRef(null);
+  const requestIdRef = useRef(0);
+  const isValid = isValidLocation(customerLocation) && isValidLocation(deliveryBoyLocation);
+
+  useEffect(() => {
+    if (!isValid) return;
+
+    const destination = {
+      latitude: deliveryBoyLocation.latitude,
+      longitude: deliveryBoyLocation.longitude
+    };
+    const lastRequest = lastRequestRef.current;
+    if (lastRequest &&
+      locationDistanceMeters(lastRequest.destination, destination) < 30 &&
+      Date.now() - lastRequest.time < 15000) return;
+
+    lastRequestRef.current = { destination, time: Date.now() };
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    const requestId = ++requestIdRef.current;
+    const routeUrl = `https://router.project-osrm.org/route/v1/driving/${customerLocation.longitude},${customerLocation.latitude};${destination.longitude},${destination.latitude}?overview=full&geometries=geojson`;
+
+    fetch(routeUrl, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((routeData) => {
+        if (requestId !== requestIdRef.current) return;
+        const coordinates = routeData?.routes?.[0]?.geometry?.coordinates;
+        if (!coordinates?.length) return;
+        setRoute({
+          destination,
+          positions: coordinates.map(([longitude, latitude]) => [latitude, longitude])
+        });
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") console.warn("Could not load the rider route:", error);
+      });
+  }, [
+    customerLocation?.latitude,
+    customerLocation?.longitude,
+    deliveryBoyLocation?.latitude,
+    deliveryBoyLocation?.longitude,
+    isValid
+  ]);
+
+  useEffect(() => () => controllerRef.current?.abort(), []);
+
+  if (!isValid || !route?.positions?.length) return null;
+  const roadEnd = route.positions[route.positions.length - 1];
+  const currentRiderPosition = [deliveryBoyLocation.latitude, deliveryBoyLocation.longitude];
+
+  return (
+    <>
+      <Polyline positions={route.positions} pathOptions={{ color: "#7c3aed", weight: 5, opacity: 0.9 }} />
+      <Polyline
+        positions={[roadEnd, currentRiderPosition]}
+        pathOptions={{ color: "#7c3aed", weight: 4, opacity: 0.95, dashArray: "1 7", lineCap: "round" }}
+      />
+    </>
+  );
+};
+
 // component to render markers for customer and restaurant locations on the map
 const MapOrderLocations = ({ customerLocation, restaurantLocation, deliveryBoyLocation }) => {
 
@@ -140,7 +216,6 @@ const MapOrderLocations = ({ customerLocation, restaurantLocation, deliveryBoyLo
     const locations = [
       validCustomerLocation && [customerLocation.latitude, customerLocation.longitude],
       validRestaurantLocation && [restaurantLocation.latitude, restaurantLocation.longitude],
-      validDeliveryBoyLocation && [deliveryBoyLocation.latitude, deliveryBoyLocation.longitude],
     ].filter(Boolean);
 
     if (locations.length === 2) {
@@ -155,12 +230,17 @@ const MapOrderLocations = ({ customerLocation, restaurantLocation, deliveryBoyLo
     customerLocation?.longitude,
     restaurantLocation?.latitude,
     restaurantLocation?.longitude,
-    deliveryBoyLocation?.latitude,
-    deliveryBoyLocation?.longitude,
     validCustomerLocation,
-    validRestaurantLocation,
-    validDeliveryBoyLocation,
+    validRestaurantLocation
   ]);
+
+  useEffect(() => {
+    if (!validDeliveryBoyLocation) return;
+    const riderPoint = [deliveryBoyLocation.latitude, deliveryBoyLocation.longitude];
+    if (map.getBounds().isValid() && !map.getBounds().contains(riderPoint)) {
+      map.panTo(riderPoint, { animate: true, duration: 0.5 });
+    }
+  }, [map, deliveryBoyLocation?.latitude, deliveryBoyLocation?.longitude, validDeliveryBoyLocation]);
 
   return (
     <>
@@ -215,6 +295,11 @@ const DeliveryTrackingMap = ({ customerLocation, restaurantLocation, deliveryBoy
         <HomeToRestaurantRoute
           customerLocation={customerLocation}
           restaurantLocation={restaurantLocation}
+        />
+
+        <HomeToDeliveryBoyRoute
+          customerLocation={customerLocation}
+          deliveryBoyLocation={deliveryBoyLocation}
         />
 
         {/* marker */}

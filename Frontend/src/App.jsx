@@ -82,7 +82,7 @@ function App() {
   }, [user, dispatch]);
 
   // custom hook to update user location in the backend
-  useUpdateLocation()
+  useUpdateLocation(Boolean(user && !user.roles?.includes("deliveryBoy")));
 
   // check if current route belongs to admin section
   const isAdminRoute = location.pathname.startsWith('/admin');
