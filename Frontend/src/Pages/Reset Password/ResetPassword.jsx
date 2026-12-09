@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import './ResetPassword.css'
-import '../Auth/Auth.css'
+import '../Auth/auth.css'
 import { Eye, EyeClosed } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';

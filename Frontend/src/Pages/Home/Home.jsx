@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import NavbarBottom from '../../Components/Navbars/Navbar Bottom/NavbarBottom';
 import CustomerBottomNavigation from '../../Components/Navbars/Customer Bottom Navigation/CustomerBottomNavigation';
 import NavbarTop from '../../Components/Navbars/Navbar Top/NavbarTop';
-import './Home.css';
+import './home.css';
 import Modal from '../../Components/Modal/Modal';
 import FoodPreferenceDialog from '../../Components/Dialogs/Food Preference Dialog/FoodPreferenceDialog';
 import { handleGetLocation } from '../../utils/getLocation';
