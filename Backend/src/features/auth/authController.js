@@ -119,6 +119,8 @@ export const logout = (req, res) => {
     // Clear JWT cookie
     res.clearCookie("token", {
         httpOnly: true,
+        sameSite: "none",
+        secure: true,
     });
 
     // Send success response

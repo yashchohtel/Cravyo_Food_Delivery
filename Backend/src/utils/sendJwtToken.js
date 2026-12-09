@@ -7,6 +7,8 @@ export const sendToken = (user, statusCode, res, message) => {
     // options for cookie
     const options = {
         httpOnly: true, // cookie is not accessible via JavaScript
+        sameSite: "none", // Allow authenticated requests from the Netlify frontend.
+        secure: true, // SameSite=None cookies must be sent over a secure context.
         maxAge: 7 * 24 * 60 * 60 * 1000 // Cookie expires in 7 days
     }
 
