@@ -38,7 +38,7 @@ const server = http.createServer(app); // Create an HTTP server using the Expres
 const allowedOrigins = [
     "http://localhost:5173",
     "http://10.74.227.238:5173",
-    "https://mycravo.netlify.app"
+    "https://cravyo-food-delivery.netlify.app"
 ];
 
 const io = new SocketIOServer(server, {
