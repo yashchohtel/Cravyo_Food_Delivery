@@ -1,12 +1,13 @@
 import { initializeApp, cert } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-import serviceAccount from "./serviceAccountKey.json" with { type: "json" };
+const keyPath =
+    process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
+    fileURLToPath(new URL("./serviceAccountKey.json", import.meta.url));
 
-// Initialize Firebase Admin
-initializeApp({
-    credential: cert(serviceAccount),
-});
+const serviceAccount = JSON.parse(readFileSync(keyPath, "utf8"));
 
-// Export Auth instance
+initializeApp({ credential: cert(serviceAccount) });
 export const adminAuth = getAuth();
