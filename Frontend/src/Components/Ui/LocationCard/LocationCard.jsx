@@ -17,6 +17,7 @@ const LocationCard = (props) => {
         type,
         openMenuId,
         setOpenMenuId,
+        onDelete,
     } = props;
     
     /* -------------------------------------- */
@@ -44,7 +45,12 @@ const LocationCard = (props) => {
     const handleCardClick = () => {
 
         // Saved / recent → home
-        if (type === "saved" || type === "recent") {
+        if (type === "saved") {
+            navigate("/map", { state: { location: data } });
+            return;
+        }
+
+        if (type === "recent") {
             navigate("/home");
             return;
         }
@@ -116,7 +122,7 @@ const LocationCard = (props) => {
                                 </button>
 
                                 <button className="deleteBtn"
-                                    onClick={() => handleMenuToggle(data.id)}
+                                    onClick={(e) => { e.stopPropagation(); onDelete?.(data.id); }}
                                 >
                                     <RiDeleteBin6Line />
                                     <span>Delete</span>

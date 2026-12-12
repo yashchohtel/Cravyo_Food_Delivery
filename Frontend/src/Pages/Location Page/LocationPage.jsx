@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'react';
 import { getSearchLocations } from '../../utils/getLocation';
 import NoResult from '../../Components/Ui/NoReuslt/NoResult';
 import LocationCardSkeleton from '../../Components/Skeletons/Location Card Skeleton/LocationCardSkeleton';
-import { savedAddresses } from '../../utils/dummyData';
 
 const LocationPage = () => {
 
@@ -20,6 +19,10 @@ const LocationPage = () => {
 
     // state to store the id of the editing saved address, to manage the open/close state of the dropdown menu for each address card
     const [openMenuId, setOpenMenuId] = useState(null);
+    const [savedAddresses, setSavedAddresses] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("userSavedLocations") || "[]"); }
+        catch { return []; }
+    });
 
     /* SEARCHING LOCATION ↓ -------------------------------------- */
 
@@ -55,7 +58,8 @@ const LocationPage = () => {
     )) : savedAddresses;
 
     // Get recent searches from local storage
-    const recentSearches = JSON.parse(localStorage.getItem("recentSearches")) || [];
+    let recentSearches = [];
+    try { recentSearches = JSON.parse(localStorage.getItem("recentSearches") || "[]"); } catch { /* ignore invalid local data */ }
 
     /* EFFECTS ↓ -------------------------------------- */
 
@@ -219,7 +223,7 @@ const LocationPage = () => {
 
                         <h3 className="sectionHeading">SAVED ADDRESSES</h3>
 
-                        {savedAddresses.map((address) => (
+                        {matchedSavedAddresses.map((address) => (
 
                             <LocationCard
                                 key={address.id}
@@ -227,12 +231,22 @@ const LocationPage = () => {
                                 type="saved"
                                 openMenuId={openMenuId}
                                 setOpenMenuId={setOpenMenuId}
+                                onDelete={(id) => {
+                                    const updated = savedAddresses.filter((item) => item.id !== id);
+                                    localStorage.setItem("userSavedLocations", JSON.stringify(updated));
+                                    setSavedAddresses(updated);
+                                    setOpenMenuId(null);
+                                }}
                             />
 
                         ))}
 
                     </>
 
+                )}
+
+                {!isSearching && !searchQuery.trim() && matchedSavedAddresses.length === 0 && (
+                    <p className="emptySavedAddresses">No saved addresses yet. Search a place or add one, then tap “Confirm &amp; proceed” to save it.</p>
                 )}
 
                 {/* show search result */}

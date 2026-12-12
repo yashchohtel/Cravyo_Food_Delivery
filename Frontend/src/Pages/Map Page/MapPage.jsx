@@ -79,11 +79,30 @@ const MapPage = () => {
     // function to save user selected location
     const handleConfirmLocation = () => {
 
+        // Persist user-selected addresses instead of showing the old demo addresses.
+        let savedAddresses = [];
+        try { savedAddresses = JSON.parse(localStorage.getItem("userSavedLocations") || "[]"); } catch { /* reset invalid data */ }
+        const existing = savedAddresses.find((item) => (
+            Math.abs(item.latitude - locationData.latitude) < 0.00001 &&
+            Math.abs(item.longitude - locationData.longitude) < 0.00001
+        ));
+        const savedAddress = {
+            ...locationData,
+            id: existing?.id || `address-${Date.now()}`,
+            addressType: existing?.addressType || "other",
+            selected: true,
+        };
+        savedAddresses = savedAddresses.map((item) => ({ ...item, selected: false }));
+        const existingIndex = savedAddresses.findIndex((item) => item.id === savedAddress.id);
+        if (existingIndex >= 0) savedAddresses[existingIndex] = savedAddress;
+        else savedAddresses.unshift(savedAddress);
+        localStorage.setItem("userSavedLocations", JSON.stringify(savedAddresses));
+
         // Save selected location to session storage
-        sessionStorage.setItem("selectedLocation", JSON.stringify(locationData));
+        sessionStorage.setItem("selectedLocation", JSON.stringify(savedAddress));
 
         // Update selected location in Redux
-        dispatch(setSelectedLocation(locationData));
+        dispatch(setSelectedLocation(savedAddress));
 
         // Save location to recent searches
         saveRecentLocation(locationData);
